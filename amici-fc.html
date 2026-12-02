@@ -6231,6 +6231,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🤖 <strong>AI gratuita</strong>: Gemini, Groq (GPT-OSS 120B) o OpenRouter (Gemma 4). I modelli cambiano nel tempo: se «Testa connessione» dà errore, controlla la chiave in Impostazioni → AI.</div>
             <div>🔐 <strong>Zona Pericolo</strong>: visibile solo agli admin con login Firebase e protetta da una parola segreta di gruppo (la imposta il primo admin che la apre, poi si cambia da lì). Dopo 3 errori si blocca 5 minuti; si richiude da sola dopo 5 minuti. Reset e ripristini chiedono anche una parola di conferma scritta a mano. Se la dimentichi: cancella il nodo amicifc/security/zonaPericolo da Firebase e reimpostala.</div>
             <div>📣 <strong>Cronaca della settimana (stile Mosca)</strong>: ogni lunedì l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori attivi (almeno 2 presenze nelle ultime 5 partite). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.</div>
+            <div>📨 <strong>Invita giocatori</strong>: Impostazioni → Utilità → Invita giocatori. Scegli il gruppo (o tutti), copia o condividi il messaggio su WhatsApp: chi apre il link su un telefono senza app trova tutto già collegato e poi segue le istruzioni per installarla (Android: Installa; iPhone: Condividi → Aggiungi alla Home).</div>
             <div>📰 <strong>Articolo della partita</strong>: ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.</div>
             <div>🔮 <strong>Risultato più probabile</strong>: calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.</div>
             <div>⚙️ Si configura toccando l'icona <strong>☁️</strong> in alto accanto al nome del gruppo — ogni gruppo ha il proprio Firebase indipendente, si può aggiungere o togliere in qualsiasi momento senza perdere dati</div>
@@ -6728,18 +6729,40 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
         </div><!-- /v-show showAISection -->
       </div>
 
-      <!-- ── Import / Export (collassabile) ── -->
+      <!-- ── Utilità: invito giocatori + Import / Export (collassabile) ── -->
       <div class="card" style="padding:0;overflow:hidden">
         <div @click="showIOSection=!showIOSection"
           style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;user-select:none">
           <div style="display:flex;align-items:center;gap:8px">
-            <span style="font-size:1.1rem">📤</span>
-            <span style="font-weight:700;font-size:0.95rem">Import / Export</span>
+            <span style="font-size:1.1rem">🧰</span>
+            <span style="font-weight:700;font-size:0.95rem">Utilità</span>
           </div>
           <span style="color:var(--text2);font-size:0.85rem;transition:transform .25s"
             :style="showIOSection?'transform:rotate(180deg)':''">▼</span>
         </div>
         <div v-show="showIOSection" style="padding:0 16px 16px;display:flex;flex-direction:column;gap:12px">
+
+          <!-- Invita giocatori (v1.921) -->
+          <div style="background:var(--bg3);border-radius:8px;padding:12px">
+            <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">📨 Invita giocatori</div>
+            <div v-if="!inviteGroups.length" style="font-size:0.78rem;color:var(--text2)">Serve un gruppo collegato a Firebase: i gruppi solo locali non si possono condividere con un link.</div>
+            <template v-else>
+              <div style="font-size:0.75rem;color:var(--text2);margin-bottom:8px">Genera un link da mandare su WhatsApp: chi lo apre trova l'app già collegata al gruppo, senza incollare nulla.</div>
+              <div v-if="inviteGroups.length > 1" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+                <button v-for="g in inviteGroups" :key="g.id" class="btn btn-sm"
+                  @click="inviteGroupSel = g.id"
+                  :style="inviteGroupEff===g.id ? 'background:var(--lime);color:#000' : 'background:var(--bg2);color:var(--text)'">{{ g.nome }}</button>
+                <button class="btn btn-sm" @click="inviteGroupSel = 'all'"
+                  :style="inviteGroupEff==='all' ? 'background:var(--lime);color:#000' : 'background:var(--bg2);color:var(--text)'">Tutti i gruppi</button>
+              </div>
+              <div style="background:var(--bg2);border-radius:6px;padding:8px;font-size:0.7rem;word-break:break-all;color:var(--text2);margin-bottom:8px">{{ inviteLink }}</div>
+              <pre style="white-space:pre-wrap;font-family:inherit;background:var(--bg2);border-radius:6px;padding:8px;font-size:0.72rem;color:var(--text);margin:0 0 8px">{{ inviteMessage }}</pre>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-secondary btn-sm" @click="copyToClipboard(inviteMessage, 'Messaggio copiato')">📋 Copia messaggio</button>
+                <button class="btn btn-primary btn-sm" @click="shareInvite">📲 Condividi</button>
+              </div>
+            </template>
+          </div>
 
           <!-- Selezione gruppo (solo se più gruppi) -->
           <div v-if="groups.length > 1" style="background:var(--bg3);border-radius:8px;padding:10px">
@@ -9708,7 +9731,9 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.920',date:'2026-12-02',items:[
+    const changelogEntries = [{version:'v1.921',date:'2026-12-03',items:[
+      'Nuova voce Impostazioni, Utilita (ex Import/Export), Invita giocatori: genera il link di invito e il messaggio per WhatsApp con le istruzioni per Android e iPhone, per un gruppo o per tutti. Chi apre il link su un telefono senza app trova tutto gia collegato.'
+    ]},{version:'v1.920',date:'2026-12-02',items:[
       'AI Gemini: timeout di 60 secondi per modello, cosi una richiesta appesa non blocca piu per minuti la generazione (Hall of Fame, cronache, articoli).'
     ]},{version:'v1.919',date:'2026-12-02',items:[
       'Fix Hall of Fame/Shame mancante: un errore di rete o un 503 dell AI faceva perdere l intera giornata (si riprovava solo il giorno dopo). Ora si riprova dopo 30 minuti.',
@@ -11058,6 +11083,48 @@ createApp({
     const stepByStepPlayers  = ref([]);   // lista ordinata giocatori SBS
     const stepByStepDone     = ref(false); // tutti i giocatori completati
     const showIOSection      = ref(false);
+    // ── Invito giocatori (v1.921): link con ?db=<Firebase>&g=<gruppo> ──
+    const inviteGroupSel = ref(null);
+    const inviteGroups = computed(() => groups.value.filter(g => g.firebaseUrl));
+    const inviteGroupEff = computed(() => {
+      const gs = inviteGroups.value;
+      if (!gs.length) return null;
+      if (inviteGroupSel.value === 'all') return 'all';
+      if (inviteGroupSel.value && gs.some(g => g.id === inviteGroupSel.value)) return inviteGroupSel.value;
+      const cur = currentGroup.value;
+      return (cur && gs.some(g => g.id === cur.id)) ? cur.id : gs[0].id;
+    });
+    const inviteLink = computed(() => {
+      const gs = inviteGroups.value;
+      if (!gs.length) return '';
+      const sel = inviteGroupEff.value;
+      const g = sel === 'all' ? gs[0] : gs.find(x => x.id === sel);
+      if (!g) return '';
+      const base = location.origin + location.pathname;
+      let url = base + '?db=' + encodeURIComponent(String(g.firebaseUrl).replace(/\/$/, ''));
+      if (sel !== 'all') url += '&g=' + encodeURIComponent(g.nome);
+      return url;
+    });
+    const inviteMessage = computed(() => {
+      if (!inviteLink.value) return '';
+      const sel = inviteGroupEff.value;
+      const g = inviteGroups.value.find(x => x.id === sel);
+      const nome = (sel !== 'all' && g) ? g.nome : 'Amici FC';
+      return '⚽ ' + nome + ' su Amici FC!\n\n' +
+        'Apri questo link: ' + inviteLink.value + '\n\n' +
+        '📱 Android (Chrome): apri il link, poi tocca "Installa" (oppure menu ⋮ → Installa app).\n' +
+        '🍎 iPhone (Safari): apri il link, poi Condividi → "Aggiungi alla schermata Home". Se il link si apre dentro WhatsApp, tocca l\'icona della bussola/Safari per aprirlo nel browser.\n\n' +
+        "L'app si collega da sola ai dati del gruppo.";
+    });
+    const shareInvite = async () => {
+      if (!inviteMessage.value) return;
+      if (navigator.share) {
+        try { await navigator.share({ text: inviteMessage.value }); }
+        catch (e) { if (e.name !== 'AbortError') copyToClipboard(inviteMessage.value, 'Messaggio copiato'); }
+      } else {
+        copyToClipboard(inviteMessage.value, 'Messaggio copiato');
+      }
+    };
     const ioGroupId          = ref(null); // gruppo selezionato per export
     const ioLastN            = ref(5);    // ultime N partite da esportare
     const ioIncludeFoto      = ref(false); // includi foto nell'export
@@ -11177,7 +11244,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.920');
+    const appVersion = ref('1.921');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -22867,6 +22934,14 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
           await selectGroup(firstG);
           await loadGroupData();
           await recomputeStats();
+          // v1.921: memorizza subito versione e timestamp del cloud appena scaricato, altrimenti il primo
+          // controllo di avvio (con link di invito) li trova a zero e lancia un "sync forzato" inutile.
+          try {
+            const _ov = parseInt(data.syncVersion || '1'), _ot = parseInt(data.lastModified || String(Date.now()));
+            localSyncVersion.value = _ov; localSyncTs.value = _ot;
+            localStorage.setItem('amicifc_sync_version', String(_ov));
+            localStorage.setItem('amicifc_sync_ts', String(_ot));
+          } catch(e) {}
           settings.value.syncEnabled = true;
           localStorage.setItem('amicifc_settings', JSON.stringify(settings.value));
           toasts.value = toasts.value.filter(t => t.type !== 'info');
@@ -25840,6 +25915,22 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
         currentView.value = 'onboarding';
         onboardingScreen.value = 'info';
         setTheme(true); // default scuro nell'onboarding (applica anche al DOM), richiesta di Alby 18/8/2026
+        // v1.921: link di invito ?db=<Firebase>&g=<gruppo> → collegamento automatico (solo su installazione vuota).
+        // Accetta SOLO indirizzi Firebase, così un link manomesso non può puntare l'app a un server qualsiasi.
+        try {
+          const _qp = new URLSearchParams(window.location.search);
+          const _inv = (_qp.get('db') || '').trim();
+          if (_inv && !_qp.has('vota') && /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)\/?$/i.test(_inv)) {
+            onboardingFirebaseUrl.value = _inv;
+            logEvent('info', 'sync', '📨 Link di invito: collegamento automatico a ' + _inv);
+            await syncFromCloudAndGo();
+            const _gn = (_qp.get('g') || '').trim();
+            if (_gn) {
+              const _tg = groups.value.find(x => x.nome === _gn);
+              if (_tg && currentGroup.value?.id !== _tg.id) { await selectGroup(_tg); await loadGroupData(); }
+            }
+          }
+        } catch (e) { logEvent('warn', 'sync', 'Link di invito non applicato: ' + e.message); }
       }
 
       loadLogo();
@@ -27594,7 +27685,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       precachePlayerPhotos,
       sharePNG,
       createGroupAndGo, importDataAndGo, syncFromCloudAndGo,
-      exportData, openExportModal, toggleExportGroup, doExport, importData, resetData, showIOSection, ioGroupId, ioLastN, ioIncludeFoto, doExportCompleto, doExportPartite,
+      exportData, openExportModal, toggleExportGroup, doExport, importData, resetData, showIOSection, inviteGroupSel, inviteGroups, inviteGroupEff, inviteLink, inviteMessage, shareInvite, ioGroupId, ioLastN, ioIncludeFoto, doExportCompleto, doExportPartite,
       checkForUpdates, doUpdate, optimizePlayerPhotos, optimizingPhotos, optimizeResult,
       confirmDeleteModal, askDeleteMatch, confirmDeleteDo, regenerateNewspaper,
       showEditMatch, editingMatch, openEditMatch, regenAIComment, aiRegenLoading, movePlayerInEdit, saveEditMatch,
