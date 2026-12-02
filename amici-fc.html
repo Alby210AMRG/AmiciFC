@@ -9708,7 +9708,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.918',date:'2026-11-27',items:[
+    const changelogEntries = [{version:'v1.919',date:'2026-12-02',items:[
+      'Fix Hall of Fame/Shame mancante: un errore di rete o un 503 dell AI faceva perdere l intera giornata (si riprovava solo il giorno dopo). Ora si riprova dopo 30 minuti.',
+      'Fix AI: un errore di rete (Failed to fetch) su un modello Gemini non fa piu saltare gli altri modelli: si passa al successivo.'
+    ]},{version:'v1.918',date:'2026-11-27',items:[
       'Aggiornamento forzato: l Inspector puo segnare una versione come obbligatoria; le app piu vecchie si aggiornano da sole appena la aprono o la rimettono in primo piano (mai in loop: solo se i file nuovi sono gia online).'
     ]},{version:'v1.917',date:'2026-11-27',items:[
       'Zona Pericolo protetta: la sezione compare solo a chi ha fatto il login Firebase (o nei gruppi solo locali). Per aprirla serve la parola segreta del gruppo, impostata la prima volta da un admin loggato e salvata su Firebase solo come impronta (mai in chiaro). 3 errori = blocco di 5 minuti; la zona si richiude da sola dopo 5 minuti; cambio parola possibile conoscendo quella attuale.',
@@ -11172,7 +11175,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.918');
+    const appVersion = ref('1.919');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -15849,14 +15852,21 @@ Rispondi SOLO con JSON in questo formato (niente altro testo):
               const tokenAttempts = [maxTokens, Math.min(maxTokens * 2, 2048)];
               let lastText = null;
               for (const tok of tokenAttempts) {
-                const r = await fetch(
-                  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-                  { method:'POST', headers:{'Content-Type':'application/json'},
-                    body: JSON.stringify({ contents:[{parts:[{text:prompt}]}],
-                      generationConfig:{maxOutputTokens:tok,temperature:0.9,topP:0.95,
-                        thinkingConfig:_geminiThinkingConfig(model)} }) }
-                );
-                const d = await r.json();
+                // v1.919: un errore di rete ("Failed to fetch") su un modello NON deve più far saltare tutti
+                // gli altri modelli Gemini (prima l'eccezione usciva dal provider intero): ora si passa al successivo.
+                let d;
+                try {
+                  const r = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+                    { method:'POST', headers:{'Content-Type':'application/json'},
+                      body: JSON.stringify({ contents:[{parts:[{text:prompt}]}],
+                        generationConfig:{maxOutputTokens:tok,temperature:0.9,topP:0.95,
+                          thinkingConfig:_geminiThinkingConfig(model)} }) }
+                  );
+                  d = await r.json();
+                } catch (netErr) {
+                  d = { error: { code: 0, message: 'rete: ' + netErr.message } };
+                }
                 if (!d.error) {
                   const text = d.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
                   const fin  = d.candidates?.[0]?.finishReason;
@@ -17198,12 +17208,12 @@ JSON ONLY: {"soprannomi":[{"n":1,"soprannome_ai":"...","confronto":"...","motiva
         return;
       }
 
-      // Throttle: non riprovare più di una volta al giorno
-      const _lastAttemptKey = 'amicifc_hof_attempt_'+mesePrec;
-      const _lastAttempt = localStorage.getItem(_lastAttemptKey);
-      const _todayStr = _localDateKey(oggi);
-      if (_lastAttempt === _todayStr) {
-        _aiLog('HallOfFame','⏭️ HoF: già tentata oggi ('+_todayStr+'), riprova domani');
+      // Throttle (v1.919): dopo un tentativo FALLITO si riprova dopo 30 minuti (prima si perdeva
+      // l'intera giornata: un 503 o un errore di rete bastavano a rimandare la card al giorno dopo).
+      const _lastAttemptKey = 'amicifc_hof_retry_at_'+mesePrec;
+      const _retryAt = parseInt(localStorage.getItem(_lastAttemptKey) || '0', 10);
+      if (Date.now() < _retryAt) {
+        _aiLog('HallOfFame','⏭️ HoF: ultimo tentativo fallito, riprovo tra '+Math.ceil((_retryAt-Date.now())/60000)+' min');
         return;
       }
 
@@ -17219,8 +17229,10 @@ JSON ONLY: {"soprannomi":[{"n":1,"soprannome_ai":"...","confronto":"...","motiva
       // Così anche se l'utente con AI+login Firebase apre l'app il 15 o il 20, la card
       // viene comunque generata (finché siamo ancora nello stesso mese corrente).
       _aiLog('HallOfFame','📅 HoF di '+mesePrec+' mancante (oggi è il '+giorno+') — generazione...');
-      localStorage.setItem(_lastAttemptKey, _todayStr);
       await _generateHallOfFame();
+      const _ok = aiCardsHallOfFame.value?.mese === mesePrec || !!JSON.parse(localStorage.getItem('amicifc_hof_'+mesePrec)||'null')?.fame;
+      if (!_ok) localStorage.setItem(_lastAttemptKey, String(Date.now() + 30*60*1000));
+      else localStorage.removeItem(_lastAttemptKey);
     };
 
     // ── Carica AI cards all'avvio del gruppo ──
