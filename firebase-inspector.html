@@ -241,7 +241,7 @@ const $=id=>document.getElementById(id);
 // significa semplicemente ricaricare la pagina dalla rete, bypassando qualunque cache del browser.
 // version.json dedicato (inspector-version.json) SEPARATO da quello dell'app, perché i due file
 // si aggiornano in momenti diversi e non devono confondersi a vicenda.
-const INSPECTOR_VERSION = '1.32';
+const INSPECTOR_VERSION = '1.33';
 function toggleTheme(){ const d=document.documentElement; const n=d.getAttribute('data-theme')==='dark'?'light':'dark'; d.setAttribute('data-theme',n); try{localStorage.setItem('insp_theme',n)}catch(e){} }
 
 async function checkInspectorUpdate(){
@@ -3276,7 +3276,7 @@ async function testAiKey(id){
     if(!key){ const a=getActiveDb(); const o=await fbRead(a.dbUrl,'amicifc_private/aiKeys/'+id,AUTH_TOKEN); if(!o||!o.ct){out.innerHTML='⚠️ nessuna chiave'; return;} key=await _aiDec(o); src='condivisa'; }
     const prompt='Rispondi solo con: OK'; let r,txt='',model='';
     if(id==='gemini'){ model='gemini-2.5-flash-lite'; r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:20}})}); }
-    else if(id==='groq'){ model='llama-3.3-70b-versatile'; r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,max_tokens:20,messages:[{role:'user',content:prompt}]})}); }
+    else if(id==='groq'){ model='openai/gpt-oss-120b'; r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,max_completion_tokens:300,reasoning_effort:'low',messages:[{role:'user',content:prompt}]})}); }
     else if(id==='openrouter'){ model='google/gemma-4-31b-it:free'; r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'X-Title':'Amici FC'},body:JSON.stringify({model,max_tokens:20,messages:[{role:'user',content:prompt}]})}); }
     else { model='gpt-4o-mini'; r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,max_tokens:20,messages:[{role:'user',content:prompt}]})}); }
     const j=await r.json().catch(()=>({}));
