@@ -4855,12 +4855,12 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               style="width:100%;background:transparent;border:none;outline:none;color:var(--text);font-style:italic;font-size:0.88rem;line-height:1.6;resize:vertical;min-height:80px"
               ></textarea>
             <span v-else style="color:var(--text2);font-style:italic;font-size:0.85rem">
-              {{ settings.aiProvider && settings.apiKey ? 'Premi Genera per creare l\'articolo AI' : '⚠️ Nessuna AI configurata — scrivi il commento manualmente nelle impostazioni.' }}
+              {{ settings.aiProvider && settings.apiKey ? 'Puoi generarlo ora, oppure salvare: l\'articolo si scrive da solo in background dopo il salvataggio' : '⚠️ Nessuna AI configurata — scrivi il commento manualmente nelle impostazioni.' }}
             </span>
           </div>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-            <button v-if="!aiLoading" class="btn btn-ghost btn-sm" @click="generateCommentAI">
-              {{ aiComment ? '🔄 Rigenera' : '✍️ Genera Articolo' }}
+          <div style="margin:12px 0 18px">
+            <button v-if="!aiLoading" class="btn btn-ghost" style="width:100%" @click="generateCommentAI">
+              {{ aiComment ? '🔄 Rigenera articolo' : '✍️ Genera articolo con l\'AI' }}
             </button>
           </div>
         </div>
@@ -6280,6 +6280,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🔄 <strong>Aggiornamento dati</strong>: l'app controlla da sola ogni 2 minuti se qualcuno ha cambiato qualcosa e scarica solo se serve (mai mentre stai scrivendo). Trascinando la home verso il basso e tenendo premuto fai un controllo immediato. Se vedi dati sbagliati o incompleti: Impostazioni → Zona Pericolo → «Ripristino totale da Firebase».</div>
             <div>🤖 <strong>AI gratuita</strong>: Gemini, Groq (GPT-OSS 120B) o OpenRouter (Gemma 4). I modelli cambiano nel tempo: se «Testa connessione» dà errore, controlla la chiave in Impostazioni → AI.</div>
             <div>🔐 <strong>Zona Pericolo</strong>: visibile solo agli admin con login Firebase e protetta da una parola segreta di gruppo (la imposta il primo admin che la apre, poi si cambia da lì). Dopo 3 errori si blocca 5 minuti; si richiude da sola dopo 5 minuti. Reset e ripristini chiedono anche una parola di conferma scritta a mano. Se la dimentichi: cancella il nodo amicifc/security/zonaPericolo da Firebase e reimpostala.</div>
+            <div>✍️ <strong>Articolo automatico</strong>: con almeno una chiave AI, dopo il salvataggio l'articolo della partita si scrive da solo in background e si sincronizza appena pronto.</div>
             <div>⚽ <strong>Palloni stagionali</strong>: il pallone centrale cambia col calendario — Classic sempre, Champions 15 set–1 giu, Special 15 lug–31 ago, Inverno 21 dic–20 mar, Natale 8 dic–6 gen.</div>
             <div>🔑 <strong>Chiavi AI condivise</strong>: (admin) Impostazioni → AI → «☁️ Condividi le mie chiavi» le rende disponibili agli altri admin, che le caricano da soli se non ne hanno una propria.</div>
             <div>📣 <strong>Cronaca della settimana (stile Mosca)</strong>: ogni lunedì l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori attivi (almeno 2 presenze nelle ultime 5 partite). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.</div>
@@ -7394,6 +7395,9 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
   <!-- More Menu popup -->
   <div v-if="showMoreMenu" class="more-menu-overlay" @click.self="showMoreMenu=false">
     <div class="more-menu">
+      <button v-if="inviteGroups.length" class="more-menu-item" @click="quickInvite();showMoreMenu=false">
+        <span class="more-icon">📨</span> Invita giocatori
+      </button>
       <button class="more-menu-item" @click="currentView='players';showMoreMenu=false">
         <span class="more-icon">👥</span> Giocatori
       </button>
@@ -9790,7 +9794,14 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.924',date:'2026-12-03',items:[
+    const changelogEntries = [{version:'v1.926',date:'2026-12-03',items:[
+      'Commento AI: se il dispositivo che ha salvato la partita non riesce a scriverlo, al prossimo avvio un altro admin con chiave AI lo genera al suo posto (una volta sola, con blocco su Firebase).'
+    ]},{version:'v1.925',date:'2026-12-03',items:[
+      'Commento AI automatico: se c\'è almeno una chiave AI, dopo il salvataggio della partita l\'articolo si scrive da solo in background (il salvataggio non aspetta mai). Appena pronto viene risincronizzato: gli altri lo ricevono da soli entro ~2 minuti o con lo scroll in basso dalla Home. Alla chiusura dei voti si genera senza chiedere. Se l\'AI non risponde si riprova al prossimo avvio.',
+      'Hall of Fame / Shame: commenti diversi ogni mese (stile a rotazione, memoria dei mesi precedenti, dato di partenza sempre diverso).',
+      'Pulsante «Genera articolo» sistemato (larghezza piena, distanziato da Indietro/Salva) in entrambe le modalità di inserimento.',
+      '«Invita giocatori» come prima voce del menu Altro: condivide subito link e istruzioni.'
+    ]},{version:'v1.924',date:'2026-12-03',items:[
       'Barra in basso: pallone centrale più piccolo (54px) e meno invadente'
     ]},{version:'v1.923',date:'2026-12-03',items:[
       'Palloni: nuovo set Classic (di base), Champions (15/9-1/6), Special (15/7-31/8) oltre a Inverno e Natale, ognuno con il suo alone.',
@@ -11193,6 +11204,8 @@ createApp({
         copyToClipboard(inviteMessage.value, 'Messaggio copiato');
       }
     };
+    // v1.925: voce «Invita giocatori» in cima al menu Altro: condivide subito link+istruzioni del gruppo corrente
+    const quickInvite = () => { inviteGroupSel.value = null; return shareInvite(); };
     const ioGroupId          = ref(null); // gruppo selezionato per export
     const ioLastN            = ref(5);    // ultime N partite da esportare
     const ioIncludeFoto      = ref(false); // includi foto nell'export
@@ -11312,7 +11325,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.924');
+    const appVersion = ref('1.926');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -16729,6 +16742,34 @@ OUTPUT: Rispondi SOLO con JSON valido, nessun testo fuori dal JSON, ESATTAMENTE 
         return;
       }
 
+      // v1.925: stili a rotazione + memoria dei commenti dei mesi precedenti (stesso principio degli articoli partita)
+      const _HOF_STILI = [
+        'cerimonia solenne con tono da premio Oscar',
+        'telecronaca concitata, come un gol al 90°',
+        'sentenza di un tribunale sportivo (capi d\'accusa o motivazioni)',
+        'bollettino meteo o previsioni (nuvole, tempeste, sereno)',
+        'trama di un film o di una serie TV',
+        'lettera o telegramma d\'altri tempi',
+        'cronaca da documentario naturalistico',
+        'pagella da registro scolastico con commento del professore',
+        'annuncio da stazione o aeroporto',
+        'ricetta o menu di un ristorante'
+      ];
+      const _hofH = [...meseKey].reduce((a,c)=>a*31+c.charCodeAt(0),7);
+      const _stFame = _HOF_STILI[_hofH % _HOF_STILI.length];
+      const _stShame = _HOF_STILI[(_hofH + 3 + (_hofH>>3) % (_HOF_STILI.length-3)) % _HOF_STILI.length];
+      let _hofPrev = [];
+      try {
+        let _rootH = null;
+        if (hasFirebase && token) _rootH = await _fbRead(`aiCards/hallOfFame/${_aiCardGroupKey()}`, token);
+        const _all = [];
+        if (_rootH && typeof _rootH === 'object') for (const [k,v] of Object.entries(_rootH)) { if (v && v.fame && k !== meseKey) _all.push([k, v]); }
+        else for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('amicifc_hof_')&&k!==`amicifc_hof_${meseKey}`){ try{ const v=JSON.parse(localStorage.getItem(k)); if(v&&v.fame)_all.push([k.replace('amicifc_hof_',''),v]); }catch(e){} } }
+        _all.sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+        _hofPrev = _all.slice(0,4);
+      } catch(e) { /* nessuna memoria: si genera comunque */ }
+      const _prevTxt = _hofPrev.length ? `\nCOMMENTI GIA' SCRITTI NEI MESI SCORSI (NON ripetere aperture, giri di parole, metafore, campioni citati o battute):\n` + _hofPrev.map(([k,v])=>`- ${k} FAME: "${(v.fame.commento||'').slice(0,220)}" | SHAME: "${((v.shame&&v.shame.commento)||'').slice(0,220)}"`).join('\n') + '\n' : '';
+
       const prompt = `Sei il presentatore della "Cerimonia del Mese" del calcetto. Sei elegante, ironico e un po' pomposo.
 Analizza le statistiche di ${meseKey.replace('-','/')} e assegna il premio Hall of Fame (migliore) e Hall of Shame (peggiore).
 
@@ -16738,10 +16779,12 @@ ${JSON.stringify(giocatori, null, 2)}
 ISTRUZIONI:
 - Hall of Fame: chi ha dominato oggettivamente (gol, vittorie, UoM, voti alti)
 - Hall of Shame: chi ha deluso (autogol, sconfitte, voti bassi, poche partite)
-- Commento epico per il Fame (celebrativo, regale, con riferimento a un campione reale)
-- Commento ironico per lo Shame (pietoso ma divertente, mai cattivo)
+- Commento per il Fame (celebrativo) nello STILE: ${_stFame}. Puoi citare un campione reale solo se non già usato nei mesi scorsi.
+- Commento per lo Shame (ironico, pietoso ma divertente, mai cattivo) nello STILE: ${_stShame}
+- Ogni commento deve partire da un dato concreto DIVERSO tra quelli disponibili (non sempre gol o voti: anche presenze, autogol, vittorie, UoM)
+- Apertura originale: non iniziare con le stesse parole dei mesi scorsi
 - Max 50 parole per commento
-
+${_prevTxt}
 OUTPUT: Rispondi SOLO con JSON valido:
 {
   "fame": {
@@ -17897,6 +17940,80 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       toast(n ? `☁️ ${n} chiav${n===1?'e condivisa':'i condivise'} con gli admin` : 'Nessuna chiave da condividere', n ? 'success' : 'warning', 3500);
       logEvent('info', 'ai', '☁️ Chiavi AI condivise con gli admin: ' + n);
     };
+    // ── v1.925: commento AI automatico dopo il salvataggio (in background, mai bloccante) ──
+    const _hasAnyAiKey = () => !!((settings.value.apiKey || '').trim() || Object.values(AI_KEY_FIELDS).some(f => (settings.value[f] || '').trim()));
+    const _AUTOC_KEY = 'amicifc_autocomment_pending';
+    const _autoPendGet = () => { try { return JSON.parse(localStorage.getItem(_AUTOC_KEY) || '[]'); } catch(e) { return []; } };
+    const _autoPendSet = (a) => { try { localStorage.setItem(_AUTOC_KEY, JSON.stringify(a)); } catch(e) {} };
+    const _autoPendDrop = (id) => _autoPendSet(_autoPendGet().filter(x => x.id !== id));
+    let _autoCommentBusy = false;
+    const _autoCommentForMatch = async (matchId, announce = true) => {
+      if (_autoCommentBusy || !matchId || !_hasAnyAiKey()) return false;
+      _autoCommentBusy = true;
+      try {
+        const m = await db.matches.get(matchId);
+        if (!m) { _autoPendDrop(matchId); return false; }
+        if (m.commentoAI && m.commentoAI.trim().length > 20) { _autoPendDrop(matchId); return true; }
+        if (m.votazioneCondivisaPending) return false; // si genera alla chiusura della votazione
+        _autoPendSet(_autoPendGet().map(x => x.id === matchId ? { ...x, tries: (x.tries || 0) + 1, lastTry: Date.now() } : x));
+        if (announce) toast('✍️ Articolo AI in preparazione…', 'info', 2500);
+        const mm = JSON.parse(JSON.stringify(m));
+        const ok = await regenAIComment(mm, { silent: true });
+        if (ok && mm.commentoAI) {
+          _autoPendDrop(matchId);
+          await loadGroupData();
+          if (currentGroup.value?.firebaseUrl) await syncToCloudWithRetry('Commento AI');
+          toast('✅ Articolo AI pronto', 'success', 3000);
+          logEvent('info', 'ai', '✍️ Commento automatico generato per partita ' + (m.data || ''));
+          return true;
+        }
+        logEvent('warn', 'ai', 'Commento automatico non riuscito per partita ' + (m.data || '') + ' — riprovo al prossimo avvio');
+        return false;
+      } catch (e) {
+        logEvent('warn', 'ai', 'Commento automatico: ' + e.message);
+        return false;
+      } finally { _autoCommentBusy = false; }
+    };
+    const _retryAutoComments = async () => {
+      if (!_hasAnyAiKey()) return;
+      const now = Date.now();
+      const list = _autoPendGet().filter(x => now - (x.ts || 0) < 3 * 86400000 && (x.tries || 0) < 3);
+      _autoPendSet(list);
+      for (const x of list) {
+        if (x.lastTry && now - x.lastTry < 30 * 60000) continue;
+        await _autoCommentForMatch(x.id, false);
+      }
+    };
+    // v1.926: subentro tra admin — se il dispositivo che ha salvato non è riuscito a scrivere il commento,
+    // al prossimo avvio un altro admin con chiave AI lo genera. Lock su Firebase per non farlo in due.
+    const _takeoverMissingComments = async () => {
+      if (!_hasAnyAiKey() || !currentGroup.value?.firebaseUrl || _autoCommentBusy) return;
+      const now = Date.now();
+      if (now - parseInt(localStorage.getItem('amicifc_takeover_ts') || '0') < 20 * 60000) return;
+      localStorage.setItem('amicifc_takeover_ts', String(now));
+      const token = await getValidToken();
+      if (!token) return; // solo admin con login (servono per scrivere su Firebase)
+      const mine = new Set(_autoPendGet().map(x => x.id));
+      const limite = new Date(now - 3 * 86400000).toISOString().slice(0, 10);
+      const cand = (groupMatches.value || []).filter(m =>
+        m && m.id && m.matchUUID && m.data >= limite &&
+        !(m.commentoAI && m.commentoAI.trim().length > 20) &&
+        !m.votazioneCondivisaPending && !mine.has(m.id) &&
+        now - (m.updatedAt || 0) > 30 * 60000
+      ).slice(0, 2);
+      for (const m of cand) {
+        const lockPath = `aiCards/locks/matchComment_${_aiCardGroupKey()}_${m.matchUUID}`;
+        try {
+          const lk = await _fbRead(lockPath, token);
+          if (lk && (lk.done || now - (lk.ts || 0) < 30 * 60000)) continue; // già fatto o in corso/da poco fallito altrove
+          const email = (JSON.parse(localStorage.getItem('amicifc_fb_user') || 'null'))?.email || 'admin';
+          await _fbWrite(lockPath, { ts: Date.now(), by: email }, token);
+          logEvent('info', 'ai', '🤝 Subentro: genero il commento mancante della partita ' + (m.data || ''));
+          const ok = await _autoCommentForMatch(m.id, false);
+          await _fbWrite(lockPath, { ts: Date.now(), by: email, ...(ok ? { done: true } : { failed: true }) }, token);
+        } catch (e) { logEvent('warn', 'ai', 'Subentro commento: ' + e.message); }
+      }
+    };
     const _pullSharedAiKeys = async (force = false) => {
       try {
         const base = getPrivateBase();
@@ -17929,6 +18046,7 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
     const _initAiCards = async () => {
       if (!currentGroup.value) return;
       await _pullSharedAiKeys(); // v1.923: chiavi AI condivise dagli admin (solo se mancano sul dispositivo)
+      _retryAutoComments().then(() => _takeoverMissingComments()).catch(e => console.warn('[AutoCommento]', e.message)); // v1.925/926: ripresa commenti non riusciti + subentro tra admin
       const _gid = currentGroup.value.id;
 
       // ── Controllo indipendente: l'ultima partita ha già un Trash Talk su Firebase? ───────────
@@ -18620,10 +18738,19 @@ Restituisci solo il testo, nessuna spiegazione.`;
       haptic(80);
       toast('🏆 Partita salvata!');
       currentView.value = 'history';
+      let _syncP = Promise.resolve();
       if (currentGroup.value?.firebaseUrl) {
         // Sincronizza sempre — syncToCloud gestisce internamente il refresh token
         // Non skippiamo se token sembra scaduto: potrebbe rinnovarsi automaticamente
-        syncToCloudWithRetry('Partita');
+        _syncP = syncToCloudWithRetry('Partita');
+      }
+      // v1.925: commento AI automatico in background (il salvataggio è già completo e sincronizzato).
+      // In modalità votazione si genera alla chiusura dei voti (serve il voto per scrivere bene).
+      if (_hasAnyAiKey() && !(aiComment.value && aiComment.value.trim().length > 20)) {
+        _autoPendSet([..._autoPendGet().filter(x => x.id !== match.id), { id: match.id, ts: Date.now(), tries: 0 }]);
+        if (!matchIsVoteMode.value) {
+          Promise.resolve(_syncP).catch(() => {}).then(() => _autoCommentForMatch(match.id)).catch(e => console.warn('[AutoCommento]', e.message));
+        }
       }
       // TrashTalk: chiamiamo sempre _generateTrashTalk, che internamente controlla già Firebase
       // per QUESTA data specifica (con lock anti-doppia-generazione) prima di generare qualcosa —
@@ -24140,8 +24267,10 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
         // commento AI — prima non aveva senso, mancavano i dati (richiesta di Alby, 30/7/2026).
         // regenAIComment scrive direttamente su "match" (già il form visibile), esattamente
         // come farebbe l'admin premendo il bottone manuale — l'admin decide poi se salvare.
-        if (confirm('🤖 Voti pubblicati! Vuoi generare ora il commento AI per questa partita?')) {
-          regenAIComment(match).catch(e => console.warn('[CommentoAI]', e.message));
+        // v1.925: nessuna domanda — se c'è una chiave AI il commento si genera da solo in background
+        if (_hasAnyAiKey() && localMatch?.id) {
+          if (!_autoPendGet().some(x => x.id === localMatch.id)) _autoPendSet([..._autoPendGet(), { id: localMatch.id, ts: Date.now(), tries: 0 }]);
+          _autoCommentForMatch(localMatch.id).then(async ok => { if (ok) { const _fm = await db.matches.get(localMatch.id); if (_fm) { match.commentoAI = _fm.commentoAI; match.titoloGiornale = _fm.titoloGiornale || match.titoloGiornale; } } }).catch(e => console.warn('[CommentoAI]', e.message));
         }
       }
       logEvent('info','votes', `🔒 Votazione chiusa per partita ${match.data} da ${firebaseUser.value.email} — ${Object.keys(nuoviVoti).length} voti aggiornati (sync ${_syncOk?'riuscito':'FALLITO'})`);
@@ -26526,13 +26655,14 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
     };
 
         const aiRegenLoading = ref(false);
-    const regenAIComment = async (match) => {
-      if (!match) return;
-      aiRegenLoading.value = true;
+    const regenAIComment = async (match, opts = {}) => {
+      if (!match) return false;
+      let _okRegen = false;
+      if (!opts.silent) aiRegenLoading.value = true;
       try {
         const apiKey = settings.value.apiKey;
         const provider = settings.value.aiProvider || 'gemini';
-        if (!apiKey) { toast('Nessuna API Key nelle impostazioni', 'error'); return; }
+        if (!apiKey && !_hasAnyAiKey()) { if (!opts.silent) toast('Nessuna API Key nelle impostazioni', 'error'); return false; }
         const sqA = match.nomeSquadraA || 'Squadra A';
         const sqB = match.nomeSquadraB || 'Squadra B';
         const nota = match.noteAI || match.notePartita || '';
@@ -26586,10 +26716,12 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
           } catch(e) {
             logEvent('warn', 'ai', 'Commento rigenerato ma non salvato: ' + e.message);
           }
-          toast('Commento rigenerato!', 'success');
-        } else toast('Nessun commento - controlla console per errori', 'error');
-      } catch(e) { toast('Errore: ' + e.message, 'error'); console.error('[regenAI]', e); }
-      finally { aiRegenLoading.value = false; }
+          if (!opts.silent) toast('Commento rigenerato!', 'success');
+          _okRegen = true;
+        } else if (!opts.silent) toast('Nessun commento - controlla console per errori', 'error');
+      } catch(e) { if (!opts.silent) toast('Errore: ' + e.message, 'error'); console.error('[regenAI]', e); }
+      finally { if (!opts.silent) aiRegenLoading.value = false; }
+      return _okRegen;
     };
 
     // ── Stats Hero Carousel (auto-rotate, independent from tabs) ──
@@ -27909,6 +28041,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       exportData, openExportModal, toggleExportGroup, doExport, importData, resetData, showIOSection, inviteGroupSel, inviteGroups, inviteGroupEff, inviteLink, inviteMessage, shareInvite, ioGroupId, ioLastN, ioIncludeFoto, doExportCompleto, doExportPartite,
       checkForUpdates, doUpdate, optimizePlayerPhotos, optimizingPhotos, optimizeResult,
       confirmDeleteModal, askDeleteMatch, confirmDeleteDo, regenerateNewspaper,
+      quickInvite, takeoverMissingComments: _takeoverMissingComments, autoCommentForMatch: _autoCommentForMatch, retryAutoComments: _retryAutoComments,
       showEditMatch, editingMatch, openEditMatch, regenAIComment, aiRegenLoading, movePlayerInEdit, saveEditMatch,
       editSostForm, editSostitutoOptions, addSostituzioneToEditingMatch, removeSostituzioneFromEditingMatch,
       shareStatsPNG, formatMeseHoF, openSendFormation, heroUnifiedData, heroUnifiedIdx, heroSwipeDelta, heroSwipeDragging, heroScrollHasMore, homeSegIdx, homeSegHL, setHomeSeg, heroTS, heroTM, heroTE, heroMD, heroMM, heroMU, heroClick, showLogModal, appLogs, clearLogs, copyLogs, logEvent, logFilter, showNuovaMenu, showSendFormation, sendFormationData, sendCode, sendText, copyToClipboard, showReceiveForm, receiveInput, receiveLoading, importFormation,

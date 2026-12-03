@@ -241,7 +241,7 @@ const $=id=>document.getElementById(id);
 // significa semplicemente ricaricare la pagina dalla rete, bypassando qualunque cache del browser.
 // version.json dedicato (inspector-version.json) SEPARATO da quello dell'app, perché i due file
 // si aggiornano in momenti diversi e non devono confondersi a vicenda.
-const INSPECTOR_VERSION = '1.33';
+const INSPECTOR_VERSION = '1.34';
 function toggleTheme(){ const d=document.documentElement; const n=d.getAttribute('data-theme')==='dark'?'light':'dark'; d.setAttribute('data-theme',n); try{localStorage.setItem('insp_theme',n)}catch(e){} }
 
 async function checkInspectorUpdate(){
@@ -3027,6 +3027,59 @@ function renderTrashTalk(){
 }
 
 
+// ── 👑 HoF: rigenera testo / undo (v1.34) ──
+const HOF_STILI=['cerimonia solenne con tono da premio Oscar','telecronaca concitata, come un gol al 90°','sentenza di un tribunale sportivo','bollettino meteo o previsioni','trama di un film o di una serie TV','lettera o telegramma d\'altri tempi','cronaca da documentario naturalistico','pagella da registro scolastico','annuncio da stazione o aeroporto','ricetta o menu di un ristorante'];
+async function aiTextFromAnyKey(prompt){
+  const a=getActiveDb(); const errs=[];
+  for(const p of ['gemini','groq','openrouter','chatgpt']){
+    try{
+      const o=await fbRead(a.dbUrl,'amicifc_private/aiKeys/'+p,AUTH_TOKEN); if(!o||!o.ct) continue;
+      const key=await _aiDec(o); let r,j;
+      if(p==='gemini'){ r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:400,temperature:1}})}); j=await r.json(); if(r.ok){const t=j.candidates?.[0]?.content?.parts?.[0]?.text; if(t) return t.trim();} }
+      else if(p==='groq'){ r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'openai/gpt-oss-120b',max_completion_tokens:900,reasoning_effort:'low',messages:[{role:'user',content:prompt}]})}); j=await r.json(); if(r.ok){const t=j.choices?.[0]?.message?.content; if(t) return t.trim();} }
+      else if(p==='openrouter'){ r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'X-Title':'Amici FC'},body:JSON.stringify({model:'google/gemma-4-31b-it:free',max_tokens:400,messages:[{role:'user',content:prompt}]})}); j=await r.json(); if(r.ok){const t=j.choices?.[0]?.message?.content; if(t) return t.trim();} }
+      else { r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'gpt-4o-mini',max_tokens:400,messages:[{role:'user',content:prompt}]})}); j=await r.json(); if(r.ok){const t=j.choices?.[0]?.message?.content; if(t) return t.trim();} }
+      errs.push(p+': '+((j&&j.error&&(j.error.message||j.error.status))||('HTTP '+(r&&r.status))));
+    }catch(e){ errs.push(p+': '+e.message); }
+  }
+  throw new Error(errs.length?errs.join(' | ').slice(0,200):'Nessuna chiave AI condivisa (vedi 🔑 Chiavi AI condivise)');
+}
+function _hofParse(k){ const [g,m,side]=k.split('|'); return {g,m,side}; }
+async function hofRegen(k){
+  const {g,m,side}=_hofParse(k); const out=document.getElementById('hofres_'+k.replace(/[^a-z0-9]/gi,'')); if(out) out.innerHTML='⏳ scrivo…';
+  try{
+    const root=AI.hallOfFame?.[g]||{}; const cur=root[m]; if(!cur||!cur[side]) throw new Error('dato non trovato');
+    const w=cur[side];
+    const prev=Object.entries(root).filter(([mm,v])=>mm!==m&&v&&v[side]&&v[side].commento).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,4);
+    const stile=HOF_STILI[Math.floor(Math.random()*HOF_STILI.length)];
+    const prompt=`Sei il presentatore della "Cerimonia del Mese" del calcetto: elegante, ironico e un po' pomposo.
+Scrivi un NUOVO commento (max 50 parole) per ${side==='fame'?'l\'Hall of Fame (migliore del mese, tono celebrativo)':'l\'Hall of Shame (peggiore del mese, ironico, pietoso ma mai cattivo)'} di ${m}.
+Giocatore: ${w.nome}. Titolo: ${w.titolo||''}. Sottotitolo: ${w.sottotitolo||''}. Dato chiave: ${w.stat_chiave||''}.
+STILE: ${stile}. Usa SOLO i dati forniti, non inventare numeri.
+Commento attuale (da NON ripetere): "${(w.commentoOriginale||w.commento||'').slice(0,250)}"
+${prev.length?'Commenti degli altri mesi (non ripetere aperture, metafore o campioni citati):\n'+prev.map(([mm,v])=>'- '+mm+': "'+String(v[side].commento).slice(0,200)+'"').join('\n'):''}
+Rispondi SOLO con il testo del commento, senza virgolette né titoli.`;
+    const txt=(await aiTextFromAnyKey(prompt)).replace(/^["“]|["”]$/g,'').trim();
+    if(txt.length<15) throw new Error('testo troppo corto');
+    const a=getActiveDb(); const base='amicifc/aiCards/hallOfFame/'+g+'/'+m+'/'+side+'/';
+    if(!w.commentoOriginale) await fbWrite(a.dbUrl,a.apiKey,AUTH_TOKEN,base+'commentoOriginale',w.commento||'');
+    await fbWrite(a.dbUrl,a.apiKey,AUTH_TOKEN,base+'commento',txt);
+    w.commentoOriginale=w.commentoOriginale||w.commento||''; w.commento=txt;
+    log('👑 HoF '+m+' '+side+': testo rigenerato','ok'); renderHoF();
+  }catch(e){ if(out) out.innerHTML='<span style="color:var(--red)">❌ '+escHtml(e.message)+'</span>'; }
+}
+async function hofUndo(k){
+  const {g,m,side}=_hofParse(k);
+  try{
+    const w=AI.hallOfFame?.[g]?.[m]?.[side]; if(!w||w.commentoOriginale===undefined) return;
+    if(!confirm('Ripristinare il testo originale?')) return;
+    const a=getActiveDb(); const base='amicifc/aiCards/hallOfFame/'+g+'/'+m+'/'+side+'/';
+    await fbWrite(a.dbUrl,a.apiKey,AUTH_TOKEN,base+'commento',w.commentoOriginale);
+    await fbDelete(a.dbUrl,AUTH_TOKEN,base+'commentoOriginale');
+    w.commento=w.commentoOriginale; delete w.commentoOriginale;
+    log('↩️ HoF '+m+' '+side+': testo originale ripristinato','ok'); renderHoF();
+  }catch(e){ alert('❌ '+e.message); }
+}
 function renderHoF(){
   if(!DB){alert('Clicca prima Connetti per caricare il database.');return;}
   const ai=AI.hallOfFame||{};
@@ -3053,7 +3106,9 @@ function renderHoF(){
   };
 
   // Card completa (stesso formato di sempre) — usata sia in "Corrente" sia espansa nello "Storico"
-  const cardFull=(mese,hof,isLegacy)=>{
+  const cardFull=(mese,hof,isLegacy,gKey)=>{
+    const _btns=(side)=>{ if(isLegacy||!gKey) return ''; const k=gKey+'|'+mese+'|'+side; const has=!!(hof&&hof[side]&&hof[side].commentoOriginale);
+      return '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="hofRegen(\''+k+'\')">🔄 Rigenera testo</button>'+(has?'<button class="btn btn-ghost btn-sm" onclick="hofUndo(\''+k+'\')" title="Ripristina il testo salvato originariamente">↩️ Undo (originale)</button>':'')+'<span id="hofres_'+k.replace(/[^a-z0-9]/gi,'')+'" style="font-size:.72rem"></span></div>'; };
     const {genStr,nextGen,ttlStr}=fmtGenAt(hof.generatedAt||null);
     const legacyBadge=isLegacy?' <span class="badge badge-yellow" title="fame/shame/mese ancora sciolti direttamente sul gruppo, invece che nidificati sotto la chiave del mese">⚠️ Formato non standard — esegui Migrazione AI Metadata</span>':'';
     return '<div class="card"><div class="card-head"><span style="font-weight:700;color:var(--yellow)">📅 '+mese+'</span>'+legacyBadge+'</div>'
@@ -3070,14 +3125,14 @@ function renderHoF(){
       +'<div style="display:flex;align-items:center;gap:8px">'+_hofPhotoImg(hof?.fame?.uid)+'<div style="font-weight:800">'+(hof?.fame?.nome||'?')+'</div></div>'
       +(hof?.fame?.commento?'<div style="font-size:0.75rem;color:var(--text2);margin-top:4px;font-style:italic">'+hof.fame.commento+'</div>':'')
       +(hof?.fame?.stat_chiave?'<div style="font-size:0.7rem;color:var(--lime);margin-top:4px">📊 '+hof.fame.stat_chiave+'</div>':'')
-      +'<div style="font-size:0.65rem;color:var(--text2);margin-top:4px">uid: '+(hof?.fame?.uid||'<span style="color:var(--red)">assente</span>')+'</div>'
+      +'<div style="font-size:0.65rem;color:var(--text2);margin-top:4px">uid: '+(hof?.fame?.uid||'<span style="color:var(--red)">assente</span>')+'</div>'+_btns('fame')
       +'</div>'
       +'<div style="background:rgba(107,114,128,.08);border:1px solid rgba(107,114,128,.2);border-radius:8px;padding:12px">'
       +'<div style="font-size:0.7rem;font-weight:700;color:var(--gray);margin-bottom:6px">💩 SHAME</div>'
       +'<div style="display:flex;align-items:center;gap:8px">'+_hofPhotoImg(hof?.shame?.uid)+'<div style="font-weight:800">'+(hof?.shame?.nome||'?')+'</div></div>'
       +(hof?.shame?.commento?'<div style="font-size:0.75rem;color:var(--text2);margin-top:4px;font-style:italic">'+hof.shame.commento+'</div>':'')
       +(hof?.shame?.stat_chiave?'<div style="font-size:0.7rem;color:var(--red);margin-top:4px">📊 '+hof.shame.stat_chiave+'</div>':'')
-      +'<div style="font-size:0.65rem;color:var(--text2);margin-top:4px">uid: '+(hof?.shame?.uid||'<span style="color:var(--red)">assente</span>')+'</div>'
+      +'<div style="font-size:0.65rem;color:var(--text2);margin-top:4px">uid: '+(hof?.shame?.uid||'<span style="color:var(--red)">assente</span>')+'</div>'+_btns('shame')
       +'</div></div></div></div>';
   };
 
@@ -3104,7 +3159,7 @@ function renderHoF(){
     const passati=entries.slice(1);
     const header='<div style="font-size:0.75rem;font-weight:700;color:var(--text2);margin:10px 0 6px;text-transform:uppercase">'+gName+'</div>';
 
-    htmlCorrente += header + cardFull(curMese,curHof,curLegacy);
+    htmlCorrente += header + cardFull(curMese,curHof,curLegacy,gKey);
 
     htmlStorico += header;
     if(!passati.length){
@@ -3124,7 +3179,7 @@ function renderHoF(){
           +'<td>'+(hof?.shame?.nome||'?')+'</td>'
           +'<td style="font-size:0.75rem;color:var(--text2)">'+genStr+'</td>'
           +'</tr>'
-          +'<tr id="'+rowId+'" style="display:none"><td colspan="4" style="padding:8px 0">'+cardFull(mese,hof,isLegacy)+'</td></tr>';
+          +'<tr id="'+rowId+'" style="display:none"><td colspan="4" style="padding:8px 0">'+cardFull(mese,hof,isLegacy,gKey)+'</td></tr>';
       });
       htmlStorico += '</table>';
     }
