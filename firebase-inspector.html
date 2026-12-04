@@ -241,7 +241,7 @@ const $=id=>document.getElementById(id);
 // significa semplicemente ricaricare la pagina dalla rete, bypassando qualunque cache del browser.
 // version.json dedicato (inspector-version.json) SEPARATO da quello dell'app, perché i due file
 // si aggiornano in momenti diversi e non devono confondersi a vicenda.
-const INSPECTOR_VERSION = '1.35';
+const INSPECTOR_VERSION = '1.36';
 function toggleTheme(){ const d=document.documentElement; const n=d.getAttribute('data-theme')==='dark'?'light':'dark'; d.setAttribute('data-theme',n); try{localStorage.setItem('insp_theme',n)}catch(e){} }
 
 async function checkInspectorUpdate(){
@@ -637,6 +637,7 @@ function buildSidebar(){
     ${ni('dashboard','📊','Dashboard','','dashboard')}
     <div class="nav-sep"></div><div class="nav-group">Dati</div>
     ${ni('stats-view','⚡','Statistiche Rapide','','stats-view')}
+    ${ni('stats-adv','📈','Statistiche','','stats-adv')}
     ${ni('groups-view','📁','Gruppi',GROUPS.length,'groups-view')}
     ${ni('players-view','🧑\u200d🤝\u200d🧑','Giocatori',PLAYERS.length,'players-view')}
     ${ni('matches-view','⚽','Partite',MATCHES.length,'matches-view')}
@@ -712,6 +713,7 @@ function showView(v){
     'achv-view':renderAchievements,
     'infortuni-view':renderInfortuni,
     'stats-view':renderStats,
+    'stats-adv':renderStatsAdv,
     'log-view':renderLog,
     'maint-check':renderCheck,
     'maint-votazioni':renderVotazioni,
@@ -3026,6 +3028,96 @@ function renderTrashTalk(){
   $('main').innerHTML=header+html;
 }
 
+
+// ── 📈 STATISTICHE (v1.36): grafici in sola lettura, SVG inline senza librerie ──
+let STATS_ADV_GROUP='*';
+function _sa_arr(x){ return Array.isArray(x)?x.filter(Boolean):(x&&typeof x==='object'?Object.values(x).filter(Boolean):[]); }
+function _sa_fmtBytes(b){ return b>=1048576?(b/1048576).toFixed(2)+' MB':(b/1024).toFixed(1)+' KB'; }
+const _SA_MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+function _sa_nice(m){ return m<=4?m:Math.ceil(m/4)*4; } // massimo multiplo di 4 → tacche intere
+function _sa_bars(items,color,opts){ // items: [{l,v}]
+  opts=opts||{}; const W=opts.w||560,H=opts.h||170,pl=34,pb=28,pt=12,pr=8;
+  if(!items.length) return '<div style="color:var(--text2);font-size:.8rem;padding:12px">Nessun dato</div>';
+  const max=_sa_nice(Math.max(1,...items.map(i=>i.v))), bw=(W-pl-pr)/items.length, ih=H-pt-pb;
+  let g='';
+  for(let k=0;k<=4;k++){ const y=pt+ih-(ih*k/4); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-width="1"/><text x="${pl-5}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--text2)">${Math.round(max*k/4)}</text>`; }
+  items.forEach((it,i)=>{ const h=ih*it.v/max,x=pl+i*bw+bw*0.15,y=pt+ih-h;
+    g+=`<rect x="${x}" y="${y}" width="${bw*0.7}" height="${h}" rx="3" fill="${color}"><title>${escHtml(it.l)}: ${it.v}</title></rect>`;
+    if(items.length<=16||i%Math.ceil(items.length/16)===0) g+=`<text x="${x+bw*0.35}" y="${H-pb+13}" text-anchor="middle" font-size="9" fill="var(--text2)">${escHtml(it.l)}</text>`;
+    if(items.length<=14&&it.v>0) g+=`<text x="${x+bw*0.35}" y="${y-3}" text-anchor="middle" font-size="9" fill="var(--text)">${it.v}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:${H+30}px">${g}</svg>`;
+}
+function _sa_line(items,color,avg){
+  const W=560,H=170,pl=34,pb=28,pt=12,pr=10;
+  if(items.length<2) return '<div style="color:var(--text2);font-size:.8rem;padding:12px">Servono almeno 2 partite</div>';
+  const max=_sa_nice(Math.max(1,...items.map(i=>i.v))), ih=H-pt-pb, step=(W-pl-pr)/(items.length-1);
+  const pts=items.map((it,i)=>[pl+i*step,pt+ih-(ih*it.v/max)]);
+  let g='';
+  for(let k=0;k<=4;k++){ const y=pt+ih-(ih*k/4); g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--border)"/><text x="${pl-5}" y="${y+3}" text-anchor="end" font-size="9" fill="var(--text2)">${Math.round(max*k/4)}</text>`; }
+  if(avg!=null){ const ya=pt+ih-(ih*avg/max); g+=`<line x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}" stroke="var(--yellow)" stroke-dasharray="4 3"/><text x="${W-pr}" y="${ya-3}" text-anchor="end" font-size="9" fill="var(--yellow)">media ${avg.toFixed(1)}</text>`; }
+  g+=`<polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+  pts.forEach((p,i)=>{ g+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${color}"><title>${escHtml(items[i].l)}: ${items[i].v}</title></circle>`; });
+  const n=items.length, every=Math.ceil(n/8);
+  items.forEach((it,i)=>{ if(i%every===0||i===n-1) g+=`<text x="${pts[i][0]}" y="${H-pb+13}" text-anchor="middle" font-size="9" fill="var(--text2)">${escHtml(it.l)}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:200px">${g}</svg>`;
+}
+function _sa_hbars(items,color){ // barre orizzontali [{l,v,t}]
+  if(!items.length) return '<div style="color:var(--text2);font-size:.8rem;padding:12px">Nessun dato</div>';
+  const max=Math.max(1,...items.map(i=>i.v));
+  return items.map(i=>`<div style="display:flex;align-items:center;gap:8px;font-size:.78rem;margin:3px 0"><div style="width:120px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(i.l)}</div><div style="flex:1;background:var(--surface3);border-radius:4px;height:14px"><div style="width:${Math.max(2,i.v/max*100)}%;height:14px;border-radius:4px;background:${color}"></div></div><div style="width:84px;text-align:right;color:var(--text2)">${i.t!=null?i.t:i.v}</div></div>`).join('');
+}
+function setStatsAdvGroup(v){ STATS_ADV_GROUP=v; renderStatsAdv(); }
+function renderStatsAdv(){
+  if(!DB||!MATCHES.length){ $('main').innerHTML='<div class="card" style="text-align:center;padding:20px;color:var(--text2)">Carica prima il database (Connetti)</div>'; return; }
+  const gn=[...new Set(MATCHES.map(m=>m._groupName))];
+  const ms=MATCHES.filter(m=>STATS_ADV_GROUP==='*'||m._groupName===STATS_ADV_GROUP).filter(m=>m.data).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const pls=PLAYERS.filter(p=>STATS_ADV_GROUP==='*'||p._groupName===STATS_ADV_GROUP);
+  const nameOf={}; PLAYERS.forEach(p=>{ nameOf[p.uid||p.id]=p.soprannome||p.nome; nameOf[p.id]=nameOf[p.id]||p.soprannome||p.nome; });
+  const gol=m=>(m.risultato?.goalA||0)+(m.risultato?.goalB||0);
+  const totG=ms.reduce((s,m)=>s+gol(m),0), avg=ms.length?totG/ms.length:0;
+  // per mese
+  const mm={}; const pres={}; ms.forEach(m=>{ const k=String(m.data).slice(0,7); mm[k]=mm[k]||{g:0,n:0,pr:0}; mm[k].g+=gol(m); mm[k].n++; const st=_sa_arr(m.statisticheGiocatori); mm[k].pr+=st.length; });
+  const mk=Object.keys(mm).sort(); const lab=k=>_SA_MESI[parseInt(k.slice(5,7))-1]+' '+k.slice(2,4);
+  const golMese=mk.map(k=>({l:lab(k),v:mm[k].g})), partMese=mk.map(k=>({l:lab(k),v:mm[k].n})), presMese=mk.map(k=>({l:lab(k),v:mm[k].pr}));
+  const golPartita=ms.map(m=>({l:String(m.data).slice(8,10)+'/'+String(m.data).slice(5,7),v:gol(m)}));
+  // voti
+  const bins={}; for(let v=4;v<=10;v+=0.5) bins[v]=0; let nVoti=0,sumV=0;
+  ms.forEach(m=>_sa_arr(m.statisticheGiocatori).forEach(s=>{ const v=Number(s.voto); if(v>0){ const b=Math.min(10,Math.max(4,Math.round(v*2)/2)); bins[b]++; nVoti++; sumV+=v; } }));
+  const votiItems=Object.keys(bins).map(k=>({l:String(k),v:bins[k]}));
+  // top giocatori
+  const topG=[...pls].filter(p=>p.goalTotali>0).sort((a,b)=>b.goalTotali-a.goalTotali).slice(0,10).map(p=>({l:p.soprannome||p.nome,v:p.goalTotali}));
+  const topP=[...pls].filter(p=>p.partiteTotali>0).sort((a,b)=>b.partiteTotali-a.partiteTotali).slice(0,10).map(p=>({l:p.soprannome||p.nome,v:p.partiteTotali}));
+  // peso dati
+  const sz=o=>{ try{return new Blob([JSON.stringify(o)]).size;}catch(e){return 0;} };
+  const sec={}; const add=(k,b)=>{ sec[k]=(sec[k]||0)+b; };
+  const rawG=DB.groups?(Array.isArray(DB.groups)?DB.groups:Object.values(DB.groups)):[];
+  rawG.forEach(en=>{ if(!en) return; add('Giocatori (senza foto)',sz(_sa_arr(en.players).map(p=>({...p,foto:undefined})))); add('Foto inline nei giocatori',_sa_arr(en.players).reduce((s,p)=>s+(p.foto?p.foto.length:0),0)); add('Partite',sz(en.matches)); add('Stagioni archiviate',sz(en.archivedSeasons)); add('Riepiloghi stagione',sz(en.seasonSummaries)); });
+  Object.keys(DB).forEach(k=>{ if(k==='groups') return; const b=sz(DB[k]); if(k==='playerPhotos') add('Foto (playerPhotos)',b); else if(k==='aiCards') add('Card AI',b); else if(b>2048) add('Altro: '+k,b); });
+  const totSize=Object.values(sec).reduce((a,b)=>a+b,0);
+  const secItems=Object.entries(sec).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v:v,t:_sa_fmtBytes(v)+' ('+(v/totSize*100).toFixed(0)+'%)'}));
+  // versioni e ultimi salvataggi
+  const ver={}; ms.forEach(m=>{ const v=m.appVersion||'N/D'; ver[v]=(ver[v]||0)+1; });
+  const verItems=Object.entries(ver).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:'v'+k,v:v}));
+  const last=[...ms].filter(m=>m.updatedAt).sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,8);
+  const kpi=(l,v,c)=>`<div class="card" style="flex:1;min-width:120px;text-align:center"><div style="font-size:1.4rem;font-weight:800;color:${c||'var(--lime)'}">${v}</div><div style="font-size:.72rem;color:var(--text2)">${l}</div></div>`;
+  const ch=(t,body)=>`<div class="card" style="margin-top:12px"><div style="font-weight:700;margin-bottom:6px">${t}</div>${body}</div>`;
+  $('main').innerHTML=`
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="card-title" style="font-size:1rem;margin:0">📈 Statistiche</div>
+    ${gn.length>1?`<select onchange="setStatsAdvGroup(this.value)" class="url-input" style="flex:none;min-width:0"><option value="*">Tutti i gruppi</option>${gn.map(n=>`<option value="${escHtml(n)}"${n===STATS_ADV_GROUP?' selected':''}>${escHtml(n)}</option>`).join('')}</select>`:''}
+    <span style="font-size:.72rem;color:var(--text2)">Sola lettura, calcolato sul database caricato</span></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">${kpi('Partite',ms.length)}${kpi('Gol totali',totG,'var(--c-green)')}${kpi('Gol / partita',avg.toFixed(1),'var(--yellow)')}${kpi('Giocatori',pls.length,'var(--c-blue)')}${kpi('Voto medio',nVoti?(sumV/nVoti).toFixed(2):'—','var(--orange)')}${kpi('Peso dati',_sa_fmtBytes(totSize),'var(--c-violet)')}</div>
+  ${ch('⚽ Gol per mese',_sa_bars(golMese,'var(--c-green)'))}
+  ${ch('📅 Partite giocate per mese',_sa_bars(partMese,'var(--c-blue)'))}
+  ${ch('👥 Presenze totali per mese (giocatori in campo)',_sa_bars(presMese,'var(--c-violet)'))}
+  ${ch('📉 Gol per partita (andamento)',_sa_line(golPartita,'var(--lime)',avg))}
+  ${ch('⭐ Distribuzione dei voti ('+nVoti+' voti)',_sa_bars(votiItems,'var(--orange)',{h:150}))}
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="card" style="flex:1;min-width:260px;margin-top:12px"><div style="font-weight:700;margin-bottom:6px">🥅 Top 10 marcatori</div>${_sa_hbars(topG,'var(--c-green)')}</div><div class="card" style="flex:1;min-width:260px;margin-top:12px"><div style="font-weight:700;margin-bottom:6px">🏃 Top 10 presenze</div>${_sa_hbars(topP,'var(--c-blue)')}</div></div>
+  ${ch('💾 Peso dei dati per sezione (totale '+_sa_fmtBytes(totSize)+')',_sa_hbars(secItems,'var(--c-violet)'))}
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="card" style="flex:1;min-width:260px;margin-top:12px"><div style="font-weight:700;margin-bottom:6px">🔖 Partite per versione dell'app (con cui sono state salvate)</div>${_sa_hbars(verItems,'var(--c-cyan)')}</div>
+  <div class="card" style="flex:1;min-width:260px;margin-top:12px"><div style="font-weight:700;margin-bottom:6px">🔄 Ultimi salvataggi</div>
+    <div style="font-size:.72rem;color:var(--text2);margin-bottom:6px">syncVersion: <b>${escHtml(String(DB.syncVersion??'—'))}</b> · ultima modifica globale: <b>${DB.lastModified?fmt_ts(DB.lastModified):'—'}</b></div>
+    ${last.length?last.map(m=>`<div style="display:flex;justify-content:space-between;font-size:.76rem;padding:3px 0;border-bottom:1px solid var(--border)"><span>⚽ ${escHtml(String(m.data))} · ${m.risultato?.goalA??'?'}-${m.risultato?.goalB??'?'}</span><span style="color:var(--text2)">${fmt_ts(m.updatedAt)} · v${escHtml(String(m.appVersion||'?'))}</span></div>`).join(''):'<div style="color:var(--text2);font-size:.8rem">Nessun dato</div>'}</div></div>`;
+}
 
 // ── 👑 HoF: rigenera testo / undo (v1.34) ──
 const HOF_STILI=['cerimonia solenne con tono da premio Oscar','telecronaca concitata, come un gol al 90°','sentenza di un tribunale sportivo','bollettino meteo o previsioni','trama di un film o di una serie TV','lettera o telegramma d\'altri tempi','cronaca da documentario naturalistico','pagella da registro scolastico','annuncio da stazione o aeroporto','ricetta o menu di un ristorante'];
