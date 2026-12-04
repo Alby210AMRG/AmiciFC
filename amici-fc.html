@@ -6574,16 +6574,16 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       <div class="card-title">⚙️ Impostazioni</div>
 
       <div class="card">
-        <div class="card-title">🎨 Aspetto</div>
+        <div class="card-title">⚙️ Configurazione</div>
         <div class="setting-row">
           <div>
-            <div class="setting-label">Tema Scuro</div>
-            <div class="setting-sub">Modalità chiara/scura</div>
+            <div class="setting-label">Tema</div>
+            <div class="setting-sub">Scuro (consigliato) o Chiaro</div>
           </div>
-          <label class="toggle">
-            <input type="checkbox" :checked="settings.darkTheme" @change="toggleTheme">
-            <span class="toggle-slider"></span>
-          </label>
+          <div style="display:flex;gap:6px;flex-shrink:0">
+            <button class="btn btn-sm" :class="settings.darkTheme ? 'btn-primary' : 'btn-ghost'" @click="setTheme(true)">🌙 Scuro</button>
+            <button class="btn btn-sm" :class="!settings.darkTheme ? 'btn-primary' : 'btn-ghost'" @click="setTheme(false)">☀️ Chiaro</button>
+          </div>
         </div>
         <div class="setting-row">
           <div>
@@ -6602,6 +6602,16 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           </div>
           <label class="toggle">
             <input type="checkbox" v-model="tutorialEnabled">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🔊 Effetti sonori</div>
+            <div class="setting-sub">Suono del pallone centrale (e di altre azioni in futuro)</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" :checked="settings.soundFx !== false" @change="toggleSound">
             <span class="toggle-slider"></span>
           </label>
         </div>
@@ -7376,7 +7386,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       Stats
     </button>
     <!-- FAB Play -->
-    <button class="nav-item center-btn" :style="ballThemeStyle" @click="startNewMatch" @touchstart="$event.currentTarget.classList.add('pressed')" @touchend="$event.currentTarget.classList.remove('pressed')" @touchcancel="$event.currentTarget.classList.remove('pressed')" title="Nuova Partita">
+    <button class="nav-item center-btn" :style="ballThemeStyle" @click="ballTap" @touchstart="$event.currentTarget.classList.add('pressed')" @touchend="$event.currentTarget.classList.remove('pressed')" @touchcancel="$event.currentTarget.classList.remove('pressed')" title="Nuova Partita">
       <img :src="activeBall.img" alt="Nuova Partita" class="center-btn-ball">
     </button>
     <!-- Partite -->
@@ -9793,7 +9803,12 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.928',date:'2026-12-03',items:[
+    const changelogEntries = [{version:'v1.929',date:'2026-12-04',items:[
+      'Articolo partita più corto: massimo 750 caratteri (l\'AI riceve il limite e, se sfora, il testo viene accorciato a fine frase).',
+      'Condivisione WhatsApp: il testo si adatta ai ~1000 caratteri della didascalia — risultato, marcatori e Uomo Partita sempre completi, articolo con lo spazio che resta.',
+      'Impostazioni: «Aspetto» diventa «Configurazione», con scelta Tema Scuro/Chiaro, Font Grande, Card Tutorial ed Effetti sonori.',
+      'Effetti sonori (acceso di default): suono del pallone centrale, sintetizzato (nessun file).'
+    ]},{version:'v1.928',date:'2026-12-03',items:[
       'FIX grafica: tolta una parentesi in più nel CSS (introdotta con v1.923) che faceva perdere lo stile a tutte le card (Impostazioni, Riepilogo, ecc.).',
       'Nuovo pallone Capodanno (31/12 → 3/1), con priorità su Natale.'
     ]},{version:'v1.927',date:'2026-12-03',items:[
@@ -10820,7 +10835,7 @@ createApp({
       'Fix: "Rigenera Soprannomi" non azzera più i soprannomi esistenti — genera solo quelli mancanti o scaduti',
     ]}
     ]
-    const settings = ref({ darkTheme: false, fontLarge: false, aiProvider: 'gemini', apiKey: '', apiKeyGemini: '', apiKeyChatgpt: '', apiKeyGroq: '', apiKeyOpenrouter: '', openrouterModel: 'google/gemma-4-31b-it:free', firebaseUrl: '', firebaseApiKey: '', syncEnabled: false, });
+    const settings = ref({ darkTheme: false, fontLarge: false, soundFx: true, aiProvider: 'gemini', apiKey: '', apiKeyGemini: '', apiKeyChatgpt: '', apiKeyGroq: '', apiKeyOpenrouter: '', openrouterModel: 'google/gemma-4-31b-it:free', firebaseUrl: '', firebaseApiKey: '', syncEnabled: false, });
     const toasts        = ref([]);
     const logoDataUrl   = ref('');
 
@@ -11329,7 +11344,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.928');
+    const appVersion = ref('1.929');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -18433,7 +18448,7 @@ REGOLE:
 - Non firmare l'articolo (la firma viene aggiunta dopo).
 FORMATO:
 ${m.titoloManuale ? `Il titolo è già deciso ("${m.titoloManuale}"): NON scrivere il titolo, scrivi direttamente l'articolo.` : 'Prima riga: titolo creativo TUTTO IN MAIUSCOLO. Poi una riga vuota.'}
-Articolo di 120-170 parole in 2-3 paragrafi brevi, con una chiusura memorabile o sarcastica nell'ultima riga.
+Articolo di 90-110 parole in 2 paragrafi brevi (LIMITE ASSOLUTO: 750 caratteri spazi inclusi, titolo escluso — conta e rientra nel limite), con una chiusura memorabile o sarcastica nell'ultima riga.
 Restituisci solo il testo, nessuna spiegazione.`;
       const raw = await _callAI(prompt, 1100);
       if (!raw || raw === '__QUOTA__') return null;
@@ -18444,6 +18459,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
         titolo = righe[0].trim(); testo = righe.slice(1).join('\n').trim();
       }
       if (testo.length < 40) return null;
+      testo = _trimToSentence(testo, ARTICLE_MAX_CHARS); // v1.929: rete di sicurezza se l'AI sfora il limite
       logEvent('info', 'ai', `Articolo partita generato (stile ${stile.nome}, firma ${firma})`);
       return { titolo, testo, firma, stile: stile.id };
     };
@@ -23895,6 +23911,18 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
     // ── Testo WhatsApp/Telegram per il Giornale partita (risultato+pagelle+commento) ──
     // Se m è passato, costruisce dai dati di una partita già salvata (storico); altrimenti
     // legge i ref live della schermata di inserimento partita in corso.
+    // v1.929: limite articolo (WhatsApp tronca le didascalie oltre ~1024 caratteri)
+    const ARTICLE_MAX_CHARS = 750;
+    const WA_CAPTION_BUDGET = 1000; // margine di sicurezza sotto i 1024
+    const _trimToSentence = (str, max) => {
+      str = String(str || '').trim();
+      if (str.length <= max) return str;
+      const cut = str.slice(0, max);
+      const m = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('.\n'), cut.lastIndexOf('!\n'), cut.lastIndexOf('?\n'));
+      if (m > max * 0.5) return cut.slice(0, m + 1).trim();
+      const last = /[.!?…]$/.test(cut) ? cut.length : cut.lastIndexOf(' ');
+      return cut.slice(0, last > 0 ? last : max).replace(/[,;:\s]+$/, '') + '…';
+    };
     const buildMatchResultText = (m=null) => {
       const tAN = m ? (m.nomeSquadraA||'Squadra A') : (matchInfo.value?.nomeSquadraA || activeFormation.value?.nomeSquadraA || 'Squadra A');
       const tBN = m ? (m.nomeSquadraB||'Squadra B') : (matchInfo.value?.nomeSquadraB || activeFormation.value?.nomeSquadraB || 'Squadra B');
@@ -23939,8 +23967,19 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
         });
         txt += `\n🩹 *Sostituzioni:* ${sostLines.join(', ')}\n`;
       }
-      if(commento) txt += `\n💬 _${commento}_ ✨\n`;
-      txt += `\n🏆 _Generato con Amici FC_`;
+      // v1.929: il testo deve stare nella didascalia WhatsApp (~1024 car.): la parte fissa è sempre completa,
+      // l'articolo prende lo spazio che resta (tagliato a fine frase). Il commento completo resta nell'app.
+      const _footer = `\n🏆 _Generato con Amici FC_`;
+      if (commento) {
+        const _wrapLen = '\n💬 __ ✨\n'.length;
+        let room = WA_CAPTION_BUDGET - txt.length - _footer.length - _wrapLen;
+        let _useFooter = true;
+        if (room < 120) { room = WA_CAPTION_BUDGET - txt.length - _wrapLen; _useFooter = false; }
+        if (room >= 80) txt += `\n💬 _${_trimToSentence(commento, room)}_ ✨\n`;
+        if (_useFooter) txt += _footer;
+      } else {
+        txt += _footer;
+      }
       return txt;
     };
 
@@ -24897,6 +24936,42 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       return fallback[s.type] || '⚽';
     };
 
+// ── v1.929: effetti sonori sintetizzati (Web Audio, nessun file) ──
+    let _audioCtx = null;
+    const playBallSound = () => {
+      try {
+        if (settings.value.soundFx === false) return;
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        _audioCtx = _audioCtx || new AC();
+        if (_audioCtx.state === 'suspended') _audioCtx.resume();
+        const ctx = _audioCtx, t0 = ctx.currentTime;
+        const master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+        // calcio al pallone: tonfo grave che scende + colpo di "cuoio" (rumore filtrato)
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(190, t0); o.frequency.exponentialRampToValueAtTime(55, t0 + 0.13);
+        g.gain.setValueAtTime(0.9, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+        o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.18);
+        const len = Math.floor(ctx.sampleRate * 0.05), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const n = ctx.createBufferSource(); n.buffer = buf;
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.9;
+        const ng = ctx.createGain(); ng.gain.value = 0.5;
+        n.connect(f).connect(ng).connect(master); n.start(t0);
+        // due piccoli rimbalzi
+        [[0.17, 120, 0.28], [0.29, 140, 0.14]].forEach(([dt, fr, vol]) => {
+          const ob = ctx.createOscillator(), gb = ctx.createGain();
+          ob.type = 'sine'; ob.frequency.setValueAtTime(fr, t0 + dt); ob.frequency.exponentialRampToValueAtTime(fr * 0.5, t0 + dt + 0.07);
+          gb.gain.setValueAtTime(vol, t0 + dt); gb.gain.exponentialRampToValueAtTime(0.001, t0 + dt + 0.08);
+          ob.connect(gb).connect(master); ob.start(t0 + dt); ob.stop(t0 + dt + 0.1);
+        });
+      } catch (e) { /* audio non disponibile: nessun problema */ }
+    };
+    const toggleSound = () => {
+      settings.value.soundFx = settings.value.soundFx === false;
+      saveSettings();
+      if (settings.value.soundFx) playBallSound();
+    };
+    const ballTap = () => { playBallSound(); startNewMatch(); };
 const toggleFont = () => {
       settings.value.fontLarge = !settings.value.fontLarge;
       const scale = settings.value.fontLarge ? '1.25' : '1';
@@ -28022,7 +28097,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       generatePNG, downloadPNG, viewMatchPNG,
       saveMatch, deleteMatch, viewMatch, getStatForMatch,
       matchNotes, matchPhoto, handleMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
-      saveSettings, toggleTheme, setTheme, toggleFont,
+      saveSettings, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, buildMatchResultText, trimToSentence: _trimToSentence,
       syncLoading, syncStatus, lastSyncDate, lastSyncTime, lastCheckTime, localSyncVersion, localSyncTs, checkSyncNeeded, syncToCloud, syncFromCloud, smartRefresh, manualRefresh, restoreFromCloudTotal, syncAdminWrite, recomputeStats, repairPlayerUids, showForceSyncOverlay, forceSyncDone, forceRecomputeAchievements,
       restoreStatus, restoreFromBackup, forceRecomputeStats, expandedGroupId, archiveWizard, archiveStepData, openArchiveWizard, archiveSelectAll, archiveTogglePlayer, archiveStep1Next, archiveStep2Next, archiveStep3Next, archiveDownloadSafetyBackup, archiveDownloadZipGiornale, doArchiveStagione, groupFirstMatch, deleteGroupConfirmText, deleteGroupTarget, confirmDeleteGroup, doDeleteGroup,
       newsIndex, newsItems, currentNews, nextNews, prevNews,
