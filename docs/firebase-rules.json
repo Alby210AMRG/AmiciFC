@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".write": "auth != null",
+    "amicifc": {
+      ".read": true
+    },
+    "amicifc_private": {
+      ".read": "auth != null",
+      "votes": {
+        "$groupKey": {
+          "$matchId": {
+            "_meta": {
+              ".read": true,
+              ".write": "auth != null"
+            },
+            "entries": {
+              "$voterUid": {
+                ".write": "root.child('amicifc_private/votes/'+$groupKey+'/'+$matchId+'/_meta/eligibleVoters/'+$voterUid).val() === true && root.child('amicifc_private/votes/'+$groupKey+'/'+$matchId+'/_meta/closed').val() !== true && (!root.child('amicifc_private/votes/'+$groupKey+'/'+$matchId+'/_meta/deadline').exists() || now < root.child('amicifc_private/votes/'+$groupKey+'/'+$matchId+'/_meta/deadline').val()) && newData.child('pinHashProof').val() === root.child('amicifc_private/votePins/'+$groupKey+'/'+$voterUid+'/hash').val() && newData.child('pinHashProof').val() !== null"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
