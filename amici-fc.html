@@ -6279,11 +6279,11 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🔄 <strong>Aggiornamento dati</strong>: l'app controlla da sola ogni 2 minuti se qualcuno ha cambiato qualcosa e scarica solo se serve (mai mentre stai scrivendo). Trascinando la home verso il basso e tenendo premuto fai un controllo immediato. Se vedi dati sbagliati o incompleti: Impostazioni → Zona Pericolo → «Ripristino totale da Firebase».</div>
             <div>🤖 <strong>AI gratuita</strong>: Gemini, Groq (GPT-OSS 120B) o OpenRouter (Gemma 4). I modelli cambiano nel tempo: se «Testa connessione» dà errore, controlla la chiave in Impostazioni → AI.</div>
             <div>🔐 <strong>Zona Pericolo</strong>: visibile solo agli admin con login Firebase e protetta da una parola segreta di gruppo (la imposta il primo admin che la apre, poi si cambia da lì). Dopo 3 errori si blocca 5 minuti; si richiude da sola dopo 5 minuti. Reset e ripristini chiedono anche una parola di conferma scritta a mano. Se la dimentichi: cancella il nodo amicifc/security/zonaPericolo da Firebase e reimpostala.</div>
-            <div>✍️ <strong>Articolo automatico</strong>: con almeno una chiave AI, dopo il salvataggio l'articolo della partita si scrive da solo in background e si sincronizza appena pronto.</div>
-            <div>⚽ <strong>Palloni stagionali</strong>: il pallone centrale cambia col calendario — Classic sempre, Champions 15 set–1 giu, Special 15 lug–31 ago, Inverno 21 dic–20 mar, Natale 8 dic–6 gen.</div>
-            <div>🔑 <strong>Chiavi AI condivise</strong>: (admin) Impostazioni → AI → «☁️ Condividi le mie chiavi» le rende disponibili agli altri admin, che le caricano da soli se non ne hanno una propria.</div>
+            <div>✍️ <strong>Articolo automatico</strong>: con almeno una chiave AI, dopo il salvataggio l'articolo della partita (massimo 750 caratteri) si scrive da solo in background e si sincronizza appena pronto. Se l'admin che ha salvato non riesce a completarlo (chiude l'app o manca la rete), un altro admin con una chiave AI lo scrive al suo posto dopo circa mezz'ora.</div>
+            <div>⚽ <strong>Palloni stagionali</strong>: il pallone centrale cambia col calendario — Classic sempre, Champions 15 set–1 giu, Special 15 lug–31 ago, Inverno 21 dic–20 mar, Natale 8 dic–6 gen, Capodanno 31 dic–3 gen.</div>
+            <div>🔑 <strong>Chiavi AI condivise</strong>: (admin) Impostazioni → AI → «☁️ Condividi le mie chiavi» le rende disponibili agli altri admin, che le caricano da soli se non ne hanno una propria. Valgono per tutte le funzioni AI, formazioni comprese; si possono gestire anche dall'Inspector.</div>
             <div>📣 <strong>Cronaca della settimana (stile Mosca)</strong>: ogni lunedì l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori attivi (almeno 2 presenze nelle ultime 5 partite). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.</div>
-            <div>📨 <strong>Invita giocatori</strong>: Impostazioni → Utilità → Invita giocatori. Scegli il gruppo (o tutti), copia o condividi il messaggio su WhatsApp: chi apre il link su un telefono senza app trova tutto già collegato e poi segue le istruzioni per installarla (Android: Installa; iPhone: Condividi → Aggiungi alla Home).</div>
+            <div>📨 <strong>Invita giocatori</strong>: è la prima voce del menu Altro (oppure Impostazioni → Utilità → Invita giocatori). Scegli il gruppo (o tutti), copia o condividi il messaggio su WhatsApp: chi apre il link su un telefono senza app trova tutto già collegato e poi segue le istruzioni per installarla (Android: Installa; iPhone: Condividi → Aggiungi alla Home).</div>
             <div>📰 <strong>Articolo della partita</strong>: ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.</div>
             <div>🔮 <strong>Risultato più probabile</strong>: calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.</div>
             <div>⚙️ Si configura toccando l'icona <strong>☁️</strong> in alto accanto al nome del gruppo — ogni gruppo ha il proprio Firebase indipendente, si può aggiungere o togliere in qualsiasi momento senza perdere dati</div>
@@ -6608,7 +6608,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
         <div class="setting-row">
           <div>
             <div class="setting-label">🔊 Effetti sonori</div>
-            <div class="setting-sub">Suono del pallone centrale (e di altre azioni in futuro)</div>
+            <div class="setting-sub">Suono del pallone centrale e fischio finale quando salvi una partita</div>
           </div>
           <label class="toggle">
             <input type="checkbox" :checked="settings.soundFx !== false" @change="toggleSound">
@@ -9803,7 +9803,9 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.930',date:'2026-12-06',items:[
+    const changelogEntries = [{version:'v1.931',date:'2026-12-06',items:[
+      'Manuale del Campetto aggiornato: pallone Capodanno, articolo automatico (750 caratteri, completamento da parte di un altro admin), chiavi AI condivise anche per le formazioni, «Invita giocatori» dal menu Altro, fischio al salvataggio.',
+    ]},{version:'v1.930',date:'2026-12-06',items:[
       'Effetto sonoro (fischio finale + boato) quando salvi una partita, in tutte le modalità: Uno alla volta, Tutti insieme, Vota con gli amici e Live.',
       'Formazioni con AI: ora usano le stesse chiavi e provider di tutte le altre funzioni AI (Gemini, Groq, OpenRouter, ChatGPT), comprese le chiavi condivise dagli admin, con passaggio automatico al provider successivo se uno non risponde.',
     ]},{version:'v1.929',date:'2026-12-04',items:[
@@ -11347,7 +11349,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.930');
+    const appVersion = ref('1.931');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');

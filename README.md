@@ -77,11 +77,22 @@ Al primo avvio un wizard ti guida passo dopo passo. L'app si aggiorna da sola qu
 | «Vota con gli amici» | Non disponibile | Disponibile (link con PIN) |
 | Ideale per | Provare l'app o gruppi con un solo organizzatore | Gruppi veri con più persone coinvolte |
 
-**Configurare Firebase** (circa 5 minuti):
+**Configurare Firebase, passo dopo passo** (circa 10 minuti, tutto gratuito):
 
-1. Crea un progetto gratuito su [Firebase](https://firebase.google.com/) e attiva **Realtime Database**.
-2. Nell'app tocca l'icona ☁️ vicino al nome del gruppo → **«Come configurare Firebase?»**: la guida passo-passo, con le regole di sicurezza, è dentro l'app.
-3. Incolla l'indirizzo del database: da quel momento i dati si sincronizzano da soli.
+1. **Crea il progetto**: vai su [console.firebase.google.com](https://console.firebase.google.com/) → *Aggiungi progetto* → dai un nome (es. `calcetto-giovedi`). Google Analytics non serve: puoi disattivarlo.
+2. **Crea il database**: menu a sinistra → *Build* → **Realtime Database** → *Crea database* → scegli la regione più vicina → avvia in **modalità bloccata** (le regole vere le incolli al punto 5).
+3. **Copia l'URL del database**: in cima alla pagina del database, ha la forma `https://calcetto-giovedi-default-rtdb.europe-west1.firebasedatabase.app`.
+4. **Attiva il login**: *Build* → **Authentication** → *Inizia* → metodo **Email/Password** → *Abilita*. Poi *Users* → *Aggiungi utente* e crea un utente (email e password) per ogni persona che potrà **modificare** i dati, cioè gli admin. Chi guarda soltanto non ha bisogno di un account.
+5. **Incolla le regole di sicurezza**: Realtime Database → scheda *Regole* → sostituisci tutto con il contenuto di [`docs/firebase-rules.json`](docs/firebase-rules.json) → *Pubblica*. Con queste regole i dati del gruppo sono leggibili da tutti, la scrittura è riservata a chi ha fatto login, e i PIN e i voti stanno in un ramo privato.
+6. **Copia la Web API Key**: *Impostazioni progetto* (⚙️) → *Generali* → *Le tue app* → crea una **app Web** se non c'è (basta il nome) → copia il valore `apiKey`.
+7. **Collega l'app**: nell'app tocca l'icona ☁️ vicino al nome del gruppo, incolla **URL del database** e **API Key**, poi accedi con email e password creati al punto 4. Da quel momento i dati si sincronizzano tra tutti i telefoni.
+8. **Sugli altri telefoni**: apri il link che ti genera «Invita giocatori» (menu Altro): il gruppo è già collegato e per consultare i dati non c'è nulla da configurare (gli admin devono solo accedere con la loro email e password).
+
+> 💡 **Vuoi limitare la scrittura ad alcune email?** Nelle regole sostituisci ogni `auth != null` con `auth != null && (auth.token.email === 'admin1@esempio.it' || auth.token.email === 'admin2@esempio.it')`. Così anche chi ha un account ma non è nell'elenco non può scrivere.
+
+> 🔒 Non spostare PIN e voti dentro il ramo `amicifc`: è leggibile da tutti. Le regole qui sopra li tengono in `amicifc_private`.
+
+Dentro l'app trovi la stessa guida, anche in ☁️ → **«Come configurare Firebase?»**. Se qualcosa non torna, l'**Inspector** (`firebase-inspector.html`) permette di controllare e correggere i dati.
 
 ## 🤖 Configurare l'AI (facoltativo)
 
@@ -109,7 +120,7 @@ AmiciFC/
 ├── firebase-inspector.html  # Strumento admin/diagnostico
 ├── inspector-version.json
 ├── logo.png
-├── docs/screenshots/        # Immagini di questo README
+├── docs/                    # Screenshot e regole Firebase
 ├── CHANGELOG.md             # Storico versioni
 ├── README.md · README.en.md
 └── LICENSE
