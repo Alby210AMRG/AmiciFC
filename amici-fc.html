@@ -9803,7 +9803,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.929',date:'2026-12-04',items:[
+    const changelogEntries = [{version:'v1.930',date:'2026-12-06',items:[
+      'Effetto sonoro (fischio finale + boato) quando salvi una partita, in tutte le modalità: Uno alla volta, Tutti insieme, Vota con gli amici e Live.',
+      'Formazioni con AI: ora usano le stesse chiavi e provider di tutte le altre funzioni AI (Gemini, Groq, OpenRouter, ChatGPT), comprese le chiavi condivise dagli admin, con passaggio automatico al provider successivo se uno non risponde.',
+    ]},{version:'v1.929',date:'2026-12-04',items:[
       'Articolo partita più corto: massimo 750 caratteri (l\'AI riceve il limite e, se sfora, il testo viene accorciato a fine frase).',
       'Condivisione WhatsApp: il testo si adatta ai ~1000 caratteri della didascalia — risultato, marcatori e Uomo Partita sempre completi, articolo con lo spazio che resta.',
       'Impostazioni: «Aspetto» diventa «Configurazione», con scelta Tema Scuro/Chiaro, Font Grande, Card Tutorial ed Effetti sonori.',
@@ -11344,7 +11347,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.929');
+    const appVersion = ref('1.930');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -15867,8 +15870,7 @@ Statistiche: ${JSON.stringify(profiliFull)}`;
       if (ids.length < 2) return;
       aiLoading.value = true;
 
-      const key  = settings.value.apiKey;
-      const prov = settings.value.aiProvider;
+      const key = _hasAnyAiKey(); // v1.930: usa _callAI (catena provider + chiavi condivise)
 
       const playersData = ids.map(id => {
         const p = getPlayer(id);
@@ -15883,7 +15885,7 @@ Statistiche: ${JSON.stringify(profiliFull)}`;
         };
       });
 
-      if (key && prov) {
+      if (key) {
         try {
           const playerList = playersData.map(p =>
             `- ${p.nome} (${p.ruolo}, piede: ${p.piede}, media voto: ${p.mediaVoto.toFixed(1)}, goal: ${p.goalTotali}${p.descrizione ? ', qualità: '+p.descrizione : ''})`
@@ -15899,32 +15901,7 @@ ${playerList}
 Rispondi SOLO con JSON in questo formato (niente altro testo):
 {"squadraA": ["nome1","nome2",...], "squadraB": ["nome3","nome4",...]}`;
 
-          let resp, data, text = '';
-          if (prov === 'claude') {
-            resp = await fetch('https://api.anthropic.com/v1/messages', {
-              method:'POST',
-              headers:{ 'Content-Type':'application/json', 'x-api-key':key, 'anthropic-version':'2023-06-01' },
-              body: JSON.stringify({ model:'claude-opus-4-6', max_tokens:400, messages:[{role:'user',content:prompt}] })
-            });
-            data = await resp.json();
-            text = data.content?.[0]?.text || '';
-          } else if (prov === 'chatgpt') {
-            resp = await fetch('https://api.openai.com/v1/chat/completions', {
-              method:'POST',
-              headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
-              body: JSON.stringify({ model:'gpt-4o-mini', max_tokens:400, messages:[{role:'user',content:prompt}] })
-            });
-            data = await resp.json();
-            text = data.choices?.[0]?.message?.content || '';
-          } else if (prov === 'gemini') {
-            resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${key}`, {
-              method:'POST',
-              headers:{ 'Content-Type':'application/json' },
-              body: JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{thinkingConfig:_geminiThinkingConfig('gemini-3.6-flash')} })
-            });
-            data = await resp.json();
-            text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          }
+          const text = (await _callAI(prompt, 700)) || '';
 
           const match = text.match(/\{[\s\S]*\}/);
           if (match) {
@@ -18757,6 +18734,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
       _scheduleNewsCompute();
       haptic(80);
       toast('🏆 Partita salvata!');
+      playWhistleSound();
       currentView.value = 'history';
       let _syncP = Promise.resolve();
       if (currentGroup.value?.firebaseUrl) {
@@ -24972,6 +24950,35 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       if (settings.value.soundFx) playBallSound();
     };
     const ballTap = () => { playBallSound(); startNewMatch(); };
+    // v1.930: fischio finale + boato, al salvataggio di una partita nuova (tutte le modalità passano da saveMatch)
+    const playWhistleSound = () => {
+      try {
+        if (settings.value.soundFx === false) return;
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        _audioCtx = _audioCtx || new AC();
+        if (_audioCtx.state === 'suspended') _audioCtx.resume();
+        const ctx = _audioCtx, t0 = ctx.currentTime;
+        const master = ctx.createGain(); master.gain.value = 0.4; master.connect(ctx.destination);
+        // tre fischi: due brevi + uno lungo, con "trillo" (vibrato veloce) come il fischietto con la pallina
+        [[0, 0.16], [0.24, 0.16], [0.48, 0.55]].forEach(([dt, dur]) => {
+          const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+          o.type = 'triangle'; o.frequency.value = 2900;
+          lfo.frequency.value = 38; lg.gain.value = 140; lfo.connect(lg).connect(o.frequency);
+          g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.6, t0 + dt + 0.02);
+          g.gain.setValueAtTime(0.6, t0 + dt + dur - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + dur);
+          o.connect(g).connect(master); lfo.start(t0 + dt); o.start(t0 + dt); o.stop(t0 + dt + dur + 0.02); lfo.stop(t0 + dt + dur + 0.02);
+        });
+        // boato del pubblico: rumore filtrato che sale e scende
+        const t1 = t0 + 0.55, len = Math.floor(ctx.sampleRate * 1.6), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const n = ctx.createBufferSource(); n.buffer = buf;
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, t1); ng.gain.exponentialRampToValueAtTime(0.35, t1 + 0.45); ng.gain.exponentialRampToValueAtTime(0.0001, t1 + 1.6);
+        n.connect(f).connect(ng).connect(master); n.start(t1);
+      } catch (e) { /* audio non disponibile: nessun problema */ }
+    };
+
 const toggleFont = () => {
       settings.value.fontLarge = !settings.value.fontLarge;
       const scale = settings.value.fontLarge ? '1.25' : '1';
@@ -28097,7 +28104,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       generatePNG, downloadPNG, viewMatchPNG,
       saveMatch, deleteMatch, viewMatch, getStatForMatch,
       matchNotes, matchPhoto, handleMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
-      saveSettings, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, buildMatchResultText, trimToSentence: _trimToSentence,
+      saveSettings, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, playWhistleSound, buildMatchResultText, trimToSentence: _trimToSentence,
       syncLoading, syncStatus, lastSyncDate, lastSyncTime, lastCheckTime, localSyncVersion, localSyncTs, checkSyncNeeded, syncToCloud, syncFromCloud, smartRefresh, manualRefresh, restoreFromCloudTotal, syncAdminWrite, recomputeStats, repairPlayerUids, showForceSyncOverlay, forceSyncDone, forceRecomputeAchievements,
       restoreStatus, restoreFromBackup, forceRecomputeStats, expandedGroupId, archiveWizard, archiveStepData, openArchiveWizard, archiveSelectAll, archiveTogglePlayer, archiveStep1Next, archiveStep2Next, archiveStep3Next, archiveDownloadSafetyBackup, archiveDownloadZipGiornale, doArchiveStagione, groupFirstMatch, deleteGroupConfirmText, deleteGroupTarget, confirmDeleteGroup, doDeleteGroup,
       newsIndex, newsItems, currentNews, nextNews, prevNews,
