@@ -243,14 +243,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 /* ── Light mode color overrides ── */
 [data-theme="light"] .bottom-nav {
-  background: rgba(255,255,255,0.96);
-  border-top: 3px solid #2A9D3C; /* v1.932: fascia verde sopra la barra */
-  box-shadow: 0 -4px 16px rgba(20,40,60,0.08);
+  background: linear-gradient(180deg, #34AE48, #2A9D3C); /* v1.933: barra verde piena */
+  border-top: none;
+  box-shadow: 0 -4px 16px rgba(20,40,60,0.18);
 }
-[data-theme="light"] .nav-item.active { color: #2F8F2F; }
+[data-theme="light"] .nav-item.active { color: #FFFFFF; }
 [data-theme="light"] .nav-item.center-btn {
-  background: linear-gradient(135deg, #2F8F2F, #5FBF5F);
-  box-shadow: 0 4px 16px rgba(47,143,47,0.35);
+  background: rgba(255,255,255,0.22);
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.85), 0 4px 16px rgba(0,0,0,0.25);
 }
 [data-theme="light"] .btn-primary {
   background: linear-gradient(135deg, #2F8F2F, #5FBF5F);
@@ -403,11 +403,12 @@ body {
 .nav-item.nav-history { color: #fbbf24; }
 .nav-item.nav-altro { color: #c084fc; }
 /* Light mode: icone navbar più definite */
-[data-theme="light"] .nav-item.nav-home    { color: #2F8F2F; }
-[data-theme="light"] .nav-item.nav-stats   { color: #1565C0; }
-[data-theme="light"] .nav-item.nav-history { color: #D97706; }
-[data-theme="light"] .nav-item.nav-altro   { color: #7C3AED; }
-[data-theme="light"] .nav-item             { color: #9BB59B; }
+/* v1.933: barra verde piena → icone e scritte bianche su verde (tema chiaro) */
+[data-theme="light"] .nav-item.nav-home,
+[data-theme="light"] .nav-item.nav-stats,
+[data-theme="light"] .nav-item.nav-history,
+[data-theme="light"] .nav-item.nav-altro,
+[data-theme="light"] .nav-item             { color: #FFFFFF; }
 .nav-item.center-btn {
   background: transparent;
   border: 2px solid rgb(var(--pa, 166,255,77));
@@ -6439,7 +6440,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           <div style="font-size:0.75rem;color:var(--text2);line-height:2.1">
             <div>A fine stagione, durante l'Archiviazione, viene generato un PDF completo e scaricabile</div>
             <div>📕 Copertina, numeri della stagione, Gli Oscar, classifiche, Le Partite, Annuario giocatori, Formazioni, curiosità</div>
-            <div>📂 Si trova sempre in "Altro" → <strong>Riepilogo Stagione</strong>, o tra i <strong>Riepiloghi Stagionali</strong> per le stagioni passate</div>
+            <div>📂 Si trova sempre in "Altro" → <strong>Riepiloghi Stagione</strong>: l'elenco di tutte le stagioni, con l'ultima in cima</div>
             <div>🎉 Un box in home lo segnala appena pronto — basta toccarlo per aprirlo</div>
           </div>
         </div>
@@ -7408,21 +7409,21 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       <button v-if="inviteGroups.length" class="more-menu-item" @click="quickInvite();showMoreMenu=false">
         <span class="more-icon">📨</span> Invita giocatori
       </button>
+      <button class="more-menu-item" @click="currentView='stats';showMoreMenu=false">
+        <span class="more-icon">📊</span> Statistiche
+      </button>
       <button class="more-menu-item" @click="currentView='players';showMoreMenu=false">
         <span class="more-icon">👥</span> Giocatori
       </button>
       <button class="more-menu-item" @click="currentView='groups';showMoreMenu=false">
         <span class="more-icon">⚽</span> Gestione Gruppi
       </button>
-      <button v-if="seasonSummarySnapshot" class="more-menu-item" @click="currentView='seasonSummary';showMoreMenu=false">
-        <span class="more-icon">📖</span> Riepilogo Stagione
+      <button v-if="seasonSummarySnapshot" class="more-menu-item" @click="openSeasonSummaryHistory();showMoreMenu=false">
+        <span class="more-icon">📖</span> Riepiloghi Stagione
       </button>
       <div v-else class="more-menu-item" style="opacity:0.4;cursor:default" @click.stop>
-        <span class="more-icon">🔒</span> Riepilogo Stagione <span style="font-size:0.68rem;margin-left:4px">(a fine stagione)</span>
+        <span class="more-icon">🔒</span> Riepiloghi Stagione <span style="font-size:0.68rem;margin-left:4px">(a fine stagione)</span>
       </div>
-      <button v-if="seasonSummarySnapshot" class="more-menu-item" @click="openSeasonSummaryHistory();showMoreMenu=false">
-        <span class="more-icon">🗂️</span> Riepiloghi Stagionali
-      </button>
       <button class="more-menu-item" @click="currentView='manuale';showMoreMenu=false">
         <span class="more-icon">📖</span> Manuale del Campetto
       </button>
@@ -9804,7 +9805,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.932',date:'2026-12-07',items:[
+    const changelogEntries = [{version:'v1.933',date:'2026-12-07',items:[
+      'Tema chiaro: la barra in basso è ora verde piena, con icone e scritte bianche e il pallone cerchiato di bianco.',
+      'Menu Altro: aggiunta la voce Statistiche; «Riepilogo Stagione» e «Riepiloghi Stagionali» unite in un\'unica voce «Riepiloghi Stagione» che apre l\'elenco di tutte le stagioni.',
+    ]},{version:'v1.932',date:'2026-12-07',items:[
       'Tema chiaro rifatto: sfondo grigio-bianco, card bianche con ombra leggera, verde usato come accento, fascia verde sopra la barra in basso, scritte piccole (come OVR) più leggibili.',
     ]},{version:'v1.931',date:'2026-12-06',items:[
       'Manuale del Campetto aggiornato: pallone Capodanno, articolo automatico (750 caratteri, completamento da parte di un altro admin), chiavi AI condivise anche per le formazioni, «Invita giocatori» dal menu Altro, fischio al salvataggio.',
@@ -10344,7 +10348,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.932');
+    const appVersion = ref('1.933');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
