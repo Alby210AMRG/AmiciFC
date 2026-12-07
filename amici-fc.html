@@ -2587,7 +2587,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           <div v-for="(s,i) in (heroUnifiedData||[])" :key="'s'+i"
             :data-hero-slide-idx="i"
             style="min-width:100%;height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden"
-            :style="'padding:18px 16px 14px;justify-content:'+(s.type==='duel'||s.type==='story'||s.type==='trend'||s.type==='nickCard'||s.type==='hallFame'||s.type==='hallShame'||s.type==='trashTalk'||s.type==='welcome'||s.type==='tutorial'||s.type==='manualCard'||s.type==='newSeason'||s.type==='forma'||s.type==='h2hCard'||s.type==='pronoMini'||s.type==='moscaMini'||s.type==='newsGoals'||s.type==='bestVote'||s.type==='infortunio'||s.type==='fantasma'||s.type==='assenza'?'flex-start':'flex-end')+(s.type==='newSeason'?';border:3px solid #A6FF4D;box-shadow:0 0 20px rgba(166,255,77,.55),inset 0 0 24px rgba(166,255,77,.12);border-radius:20px;box-sizing:border-box':'')">
+            :style="'padding:18px 16px 14px;justify-content:'+(s.type==='duel'||s.type==='story'||s.type==='trend'||s.type==='nickCard'||s.type==='hallFame'||s.type==='hallShame'||s.type==='trashTalk'||s.type==='welcome'||s.type==='tutorial'||s.type==='manualCard'||s.type==='inviteCard'||s.type==='newSeason'||s.type==='forma'||s.type==='h2hCard'||s.type==='pronoMini'||s.type==='moscaMini'||s.type==='newsGoals'||s.type==='bestVote'||s.type==='infortunio'||s.type==='fantasma'||s.type==='assenza'?'flex-start':'flex-end')+(s.type==='newSeason'?';border:3px solid #A6FF4D;box-shadow:0 0 20px rgba(166,255,77,.55),inset 0 0 24px rgba(166,255,77,.12);border-radius:20px;box-sizing:border-box':'')">
             <div style="position:absolute;inset:0" :style="'background:'+(settings.darkTheme?s.bg:heroLightBg(s.bg))"></div>
             <!-- stat watermark numero -->
             <div v-if="s.type==='stat'" style="position:absolute;right:10px;bottom:-10px;font-size:115px;font-weight:900;opacity:.07;line-height:1;letter-spacing:-6px;color:#fff;pointer-events:none">{{s.val}}</div>
@@ -2641,6 +2641,15 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               </div>
             </template>
             <!-- ── Card "Manuale del Campetto" nel carosello (6/8/2026) ── -->
+            <template v-else-if="s.type==='inviteCard'">
+              <button class="hc-share-btn" @click.stop="currentView='invite'" title="Invita">📤</button>
+              <div style="position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;flex:1;padding:20px 18px 16px">
+                <div style="font-size:2.6rem;margin-bottom:10px;line-height:1;display:inline-block;animation:heroIconBounce 2s ease-in-out infinite;width:fit-content">{{s.icon}}</div>
+                <div style="font-size:0.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(187,247,208,0.9);margin-bottom:6px">INVITA GLI AMICI</div>
+                <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.25">{{s.titolo}}</div>
+                <div style="font-size:0.82rem;color:rgba(255,255,255,0.7);line-height:1.55">{{s.testo}}</div>
+              </div>
+            </template>
             <template v-else-if="s.type==='manualCard'">
               <div style="position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;flex:1;padding:20px 18px 16px">
                 <div style="font-size:2.6rem;margin-bottom:10px;line-height:1;display:inline-block;animation:heroIconBounce 2s ease-in-out infinite;width:fit-content">{{s.icon}}</div>
@@ -6195,8 +6204,46 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
     </template>
 
     <!-- ════ RIEPILOGHI STAGIONALI — storico selezionabile ════ -->
+    <!-- ── Vista Invita (v1.934) ── -->
+    <template v-if="currentView === 'invite'">
+      <div class="card-title">📨 Invita</div>
+      <div style="font-size:0.78rem;color:var(--text2);margin-bottom:14px">Scegli cosa vuoi condividere.</div>
+
+      <!-- 1) Invita un giocatore nel mio gruppo -->
+      <div class="card" style="margin-bottom:12px">
+        <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px">👥 Invita un giocatore nel mio gruppo</div>
+        <div v-if="!inviteGroups.length" style="font-size:0.78rem;color:var(--text2)">Serve un gruppo collegato a Firebase: i gruppi solo locali non si possono condividere con un link.</div>
+        <template v-else>
+          <div style="font-size:0.75rem;color:var(--text2);margin-bottom:8px">Genera un link da mandare su WhatsApp: chi lo apre trova l'app già collegata al gruppo, senza incollare nulla.</div>
+          <div v-if="inviteGroups.length > 1" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <button v-for="g in inviteGroups" :key="g.id" class="btn btn-sm"
+              @click="inviteGroupSel = g.id"
+              :style="inviteGroupEff===g.id ? 'background:var(--lime);color:#fff' : 'background:var(--bg2);color:var(--text)'">{{ g.nome }}</button>
+            <button class="btn btn-sm" @click="inviteGroupSel = 'all'"
+              :style="inviteGroupEff==='all' ? 'background:var(--lime);color:#fff' : 'background:var(--bg2);color:var(--text)'">Tutti i gruppi</button>
+          </div>
+          <pre style="white-space:pre-wrap;font-family:inherit;background:var(--bg2);border-radius:6px;padding:8px;font-size:0.72rem;color:var(--text);margin:0 0 8px">{{ inviteMessage }}</pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" @click="copyToClipboard(inviteMessage, 'Messaggio copiato')">📋 Copia messaggio</button>
+            <button class="btn btn-primary btn-sm" @click="shareInvite">📲 Condividi</button>
+          </div>
+        </template>
+      </div>
+
+      <!-- 2) Fai conoscere l'app a un altro gruppo -->
+      <div class="card">
+        <div style="font-weight:800;font-size:0.95rem;margin-bottom:4px">🌍 Fai conoscere l'app a un altro gruppo</div>
+        <div style="font-size:0.75rem;color:var(--text2);margin-bottom:8px">Per amici che vogliono usare Amici FC per il loro gruppo di calcetto: riceveranno il link all'app, le istruzioni per installarla e la guida per configurarla (Firebase) con tutto il gruppo.</div>
+        <pre style="white-space:pre-wrap;font-family:inherit;background:var(--bg2);border-radius:6px;padding:8px;font-size:0.72rem;color:var(--text);margin:0 0 8px">{{ appInviteMessage }}</pre>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" @click="copyToClipboard(appInviteMessage, 'Messaggio copiato')">📋 Copia messaggio</button>
+          <button class="btn btn-primary btn-sm" @click="shareAppInvite">📲 Condividi</button>
+        </div>
+      </div>
+    </template>
+
     <template v-if="currentView === 'seasonSummaryHistory'">
-      <div class="card-title">🗂️ Riepiloghi Stagionali
+      <div class="card-title">🗂️ Riepiloghi Stagione
         <span v-if="currentGroup" class="badge badge-gray">{{ currentGroup.nome }}</span>
       </div>
       <div style="font-size:0.78rem;color:var(--text2);margin-bottom:14px">
@@ -6285,7 +6332,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>⚽ <strong>Palloni stagionali</strong>: il pallone centrale cambia col calendario — Classic sempre, Champions 15 set–1 giu, Special 15 lug–31 ago, Inverno 21 dic–20 mar, Natale 8 dic–6 gen, Capodanno 31 dic–3 gen.</div>
             <div>🔑 <strong>Chiavi AI condivise</strong>: (admin) Impostazioni → AI → «☁️ Condividi le mie chiavi» le rende disponibili agli altri admin, che le caricano da soli se non ne hanno una propria. Valgono per tutte le funzioni AI, formazioni comprese; si possono gestire anche dall'Inspector.</div>
             <div>📣 <strong>Cronaca della settimana (stile Mosca)</strong>: ogni lunedì l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori attivi (almeno 2 presenze nelle ultime 5 partite). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.</div>
-            <div>📨 <strong>Invita giocatori</strong>: è la prima voce del menu Altro (oppure Impostazioni → Utilità → Invita giocatori). Scegli il gruppo (o tutti), copia o condividi il messaggio su WhatsApp: chi apre il link su un telefono senza app trova tutto già collegato e poi segue le istruzioni per installarla (Android: Installa; iPhone: Condividi → Aggiungi alla Home).</div>
+            <div>📨 <strong>Invita</strong>: prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte: <strong>invitare un giocatore nel tuo gruppo</strong> (link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure <strong>far conoscere l'app a un altro gruppo</strong> (link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.</div>
             <div>📰 <strong>Articolo della partita</strong>: ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.</div>
             <div>🔮 <strong>Risultato più probabile</strong>: calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.</div>
             <div>⚙️ Si configura toccando l'icona <strong>☁️</strong> in alto accanto al nome del gruppo — ogni gruppo ha il proprio Firebase indipendente, si può aggiungere o togliere in qualsiasi momento senza perdere dati</div>
@@ -6813,26 +6860,13 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
         </div>
         <div v-show="showIOSection" style="padding:0 16px 16px;display:flex;flex-direction:column;gap:12px">
 
-          <!-- Invita giocatori (v1.921) -->
-          <div style="background:var(--bg3);border-radius:8px;padding:12px">
-            <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">📨 Invita giocatori</div>
-            <div v-if="!inviteGroups.length" style="font-size:0.78rem;color:var(--text2)">Serve un gruppo collegato a Firebase: i gruppi solo locali non si possono condividere con un link.</div>
-            <template v-else>
-              <div style="font-size:0.75rem;color:var(--text2);margin-bottom:8px">Genera un link da mandare su WhatsApp: chi lo apre trova l'app già collegata al gruppo, senza incollare nulla.</div>
-              <div v-if="inviteGroups.length > 1" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-                <button v-for="g in inviteGroups" :key="g.id" class="btn btn-sm"
-                  @click="inviteGroupSel = g.id"
-                  :style="inviteGroupEff===g.id ? 'background:var(--lime);color:#000' : 'background:var(--bg2);color:var(--text)'">{{ g.nome }}</button>
-                <button class="btn btn-sm" @click="inviteGroupSel = 'all'"
-                  :style="inviteGroupEff==='all' ? 'background:var(--lime);color:#000' : 'background:var(--bg2);color:var(--text)'">Tutti i gruppi</button>
-              </div>
-              <div style="background:var(--bg2);border-radius:6px;padding:8px;font-size:0.7rem;word-break:break-all;color:var(--text2);margin-bottom:8px">{{ inviteLink }}</div>
-              <pre style="white-space:pre-wrap;font-family:inherit;background:var(--bg2);border-radius:6px;padding:8px;font-size:0.72rem;color:var(--text);margin:0 0 8px">{{ inviteMessage }}</pre>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button class="btn btn-ghost btn-sm" @click="copyToClipboard(inviteMessage, 'Messaggio copiato')">📋 Copia messaggio</button>
-                <button class="btn btn-primary btn-sm" @click="shareInvite">📲 Condividi</button>
-              </div>
-            </template>
+          <!-- Invita (v1.934): spostato nella vista dedicata -->
+          <div style="background:var(--bg3);border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:0.9rem">📨 Invita</div>
+              <div style="font-size:0.75rem;color:var(--text2)">Invita un giocatore nel tuo gruppo o fai conoscere l'app a un altro gruppo.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" @click="currentView='invite'">Apri</button>
           </div>
 
           <!-- Selezione gruppo (solo se più gruppi) -->
@@ -7406,8 +7440,8 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
   <!-- More Menu popup -->
   <div v-if="showMoreMenu" class="more-menu-overlay" @click.self="showMoreMenu=false">
     <div class="more-menu">
-      <button v-if="inviteGroups.length" class="more-menu-item" @click="quickInvite();showMoreMenu=false">
-        <span class="more-icon">📨</span> Invita giocatori
+      <button class="more-menu-item" @click="currentView='invite';showMoreMenu=false">
+        <span class="more-icon">📨</span> Invita
       </button>
       <button class="more-menu-item" @click="currentView='stats';showMoreMenu=false">
         <span class="more-icon">📊</span> Statistiche
@@ -9805,7 +9839,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.933',date:'2026-12-07',items:[
+    const changelogEntries = [{version:'v1.934',date:'2026-12-07',items:[
+      'Nuova schermata «Invita» (menu Altro): due scelte — invitare un giocatore nel proprio gruppo (link collegato al gruppo, come prima) oppure far conoscere l\'app a un altro gruppo (link generico, istruzioni di installazione e guida di configurazione su GitHub).',
+      'Nuova card «Invita gli amici» nel carosello della home: il tocco sulla card o sul tasto condividi apre la schermata Invita.',
+    ]},{version:'v1.933',date:'2026-12-07',items:[
       'Tema chiaro: la barra in basso è ora verde piena, con icone e scritte bianche e il pallone cerchiato di bianco.',
       'Menu Altro: aggiunta la voce Statistiche; «Riepilogo Stagione» e «Riepiloghi Stagionali» unite in un\'unica voce «Riepiloghi Stagione» che apre l\'elenco di tutte le stagioni.',
     ]},{version:'v1.932',date:'2026-12-07',items:[
@@ -10227,6 +10264,24 @@ createApp({
         copyToClipboard(inviteMessage.value, 'Messaggio copiato');
       }
     };
+    // ── Invita (v1.934): condivisione generica dell'app per un ALTRO gruppo ──
+    const APP_GITHUB_URL = 'https://github.com/Alby210AMRG/AmiciFC';
+    const appInviteLink = computed(() => location.origin + location.pathname);
+    const appInviteMessage = computed(() =>
+      '⚽ Amici FC — il calcetto con gli amici, fatto bene!\n\n' +
+      'Partite, formazioni, pagelle votate da tutti, classifiche e commenti dell\'AI (facoltativi) per il tuo gruppo di calcetto. Gratis, si installa dal telefono e funziona anche offline.\n\n' +
+      '👉 Provala: ' + appInviteLink.value + '\n\n' +
+      '📱 Android (Chrome): apri il link, poi tocca "Installa" (oppure menu ⋮ → Installa app).\n' +
+      '🍎 iPhone (Safari): apri il link, poi Condividi → "Aggiungi alla schermata Home".\n\n' +
+      '👥 Per usarla con tutto il gruppo su più telefoni serve una breve configurazione (Firebase, gratuito): guida passo passo qui → ' + APP_GITHUB_URL);
+    const shareAppInvite = async () => {
+      if (navigator.share) {
+        try { await navigator.share({ text: appInviteMessage.value }); }
+        catch (e) { if (e.name !== 'AbortError') copyToClipboard(appInviteMessage.value, 'Messaggio copiato'); }
+      } else {
+        copyToClipboard(appInviteMessage.value, 'Messaggio copiato');
+      }
+    };
     // v1.925: voce «Invita giocatori» in cima al menu Altro: condivide subito link+istruzioni del gruppo corrente
     const quickInvite = () => { inviteGroupSel.value = null; return shareInvite(); };
     const ioGroupId          = ref(null); // gruppo selezionato per export
@@ -10348,7 +10403,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.933');
+    const appVersion = ref('1.934');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -23899,6 +23954,7 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
     };
 
     const heroWatermarkEmoji = (s) => {
+      if (s.type === 'inviteCard') return '📨';
       if (s.type === 'manualCard') return '📖'; // filigrana dedicata per la card Manuale (6/8/2026)
       if (s.type === 'tutorial') return '🎓'; // identità unica e fissa per tutte le card tutorial (6/8/2026, richiesta Alby) — non l'icona per-card, che varia
       if (s.badge) return s.badge;   // news/news2: badge è già un'emoji (n.emoji||'💬')
@@ -26580,7 +26636,18 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       dest: 'manuale',
     });
     // Aggiunge la card Manuale a un array di card, sempre — indipendente da tutorialEnabled.
-    const _mixManualCard = (arr) => [...arr, _buildManualCard()];
+    // v1.934: card «Invita» nel carosello — tocco sulla card o sul tasto condividi aprono la schermata Invita
+    const _INVITECARD_BG = 'linear-gradient(145deg,#052e1b,#0f6b3a 60%,#22c55e)';
+    const _buildInviteCard = () => ({
+      type: 'inviteCard',
+      dur: 6500,
+      icon: '📨',
+      titolo: 'Porta il calcetto in squadra! 🙌',
+      testo: 'Invita un amico nel tuo gruppo, oppure fai conoscere Amici FC a un altro gruppo di calcetto. Tocca per condividere.',
+      bg: _INVITECARD_BG,
+      dest: 'invite',
+    });
+    const _mixManualCard = (arr) => [...arr, _buildManualCard(), _buildInviteCard()];
 
     // Estratta in funzione a sé (10/8/2026, fix bug segnalato da Alby: dopo l'archiviazione, il
     // "riprova tra 1s" più sotto — per quando le card AI non sono ancora pronte al primo avvio —
@@ -27129,7 +27196,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       exportData, openExportModal, toggleExportGroup, doExport, importData, resetData, showIOSection, inviteGroupSel, inviteGroups, inviteGroupEff, inviteLink, inviteMessage, shareInvite, ioGroupId, ioLastN, ioIncludeFoto, doExportCompleto, doExportPartite,
       checkForUpdates, doUpdate, optimizePlayerPhotos, optimizingPhotos, optimizeResult,
       confirmDeleteModal, askDeleteMatch, confirmDeleteDo, regenerateNewspaper,
-      quickInvite, takeoverMissingComments: _takeoverMissingComments, autoCommentForMatch: _autoCommentForMatch, retryAutoComments: _retryAutoComments,
+      quickInvite, appInviteLink, appInviteMessage, shareAppInvite, takeoverMissingComments: _takeoverMissingComments, autoCommentForMatch: _autoCommentForMatch, retryAutoComments: _retryAutoComments,
       showEditMatch, editingMatch, openEditMatch, regenAIComment, aiRegenLoading, movePlayerInEdit, saveEditMatch,
       editSostForm, editSostitutoOptions, addSostituzioneToEditingMatch, removeSostituzioneFromEditingMatch,
       shareStatsPNG, formatMeseHoF, openSendFormation, heroUnifiedData, heroUnifiedIdx, heroSwipeDelta, heroSwipeDragging, heroScrollHasMore, homeSegIdx, homeSegHL, setHomeSeg, heroTS, heroTM, heroTE, heroMD, heroMM, heroMU, heroClick, showLogModal, appLogs, clearLogs, copyLogs, logEvent, logFilter, showNuovaMenu, showSendFormation, sendFormationData, sendCode, sendText, copyToClipboard, showReceiveForm, receiveInput, receiveLoading, importFormation,
