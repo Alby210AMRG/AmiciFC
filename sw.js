@@ -1,4 +1,4 @@
-const CACHE='amicifc-v1938';
+const CACHE='amicifc-v1939';
 const ASSETS=['./','./amici-fc.html','./sw.js'];
 
 // Firebase va sempre in rete — mai in cache.
