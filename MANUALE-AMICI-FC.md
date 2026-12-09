@@ -27,6 +27,12 @@ La schermata iniziale mostra un carosello che ruota tra diversi contenuti genera
 
 Tutti questi contenuti si rigenerano da soli quando servono (nuova partita, soprannome scaduto dopo 4+ partite nuove, pronostico oltre i 7 giorni) — nessuna azione richiesta dal giocatore.
 
+## Giornale dello Sportivo
+- Nella barra in basso (al posto di Stats; le Statistiche sono nel menu Altro). Esce **una volta a settimana**, il giorno dopo la partita dalle 6:00, al più tardi **sabato alle 12:00**.
+- Contiene: articolo con foto in bianco e nero a punti, pagelle per squadra (★ MVP, 🧤 portiere), Cronaca di Mosca, Trash Talk e Pronostico, podio top 5 (toccalo per la classifica completa) e Hall of Fame corrente.
+- Lo pubblica il primo admin che apre l'app; se nessuno usa l'AI esce comunque, senza le rubriche AI. Restano leggibili le **ultime 3 edizioni** e si esporta in **PDF** (A4).
+- Zona Pericolo → «Giornale dello Sportivo»: «Pubblica ora» (prova) ed «Elimina ultima».
+
 ## Statistiche e Classifiche
 - Classifiche complete: Overall, Gol, Media Gol, Punti, Media Punti, Media Voto, Assist (se il gruppo li traccia), Uomo Partita, Testa a Testa, Top Team, Clean Sheet, Autogol, Re/Bidone del mese
 - **OVR**: un punteggio complessivo (stile FIFA) calcolato al volo per ogni giocatore con abbastanza partite giocate — mai salvato su Firebase, ricalcolato ogni volta. Per chi ha giocato sia da portiere sia fuori ruolo (vedi Portiere Dichiarato), l'OVR è una media pesata tra le due specialità
@@ -271,8 +277,11 @@ Un admin può inserire le chiavi AI dall'Inspector (🔑 Chiavi AI condivise, ci
 Ogni lunedì l'AI scrive una cronaca scherzosa (nome storpiato, scoop e voci di mercato inventate) sui giocatori con almeno 2 presenze nelle ultime 5 partite. Appare nella home, si condivide come immagine, si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana. Dall'Inspector (Cronaca Mosca) si vede ed elimina; la parola della Zona Pericolo si cambia/azzera da Inspector → Parola Zona Pericolo.
 
 
-### Invita giocatori (v1.921)
-Impostazioni → Utilità (ex Import/Export) → Invita giocatori: genera il link `…/amici-fc.html?db=<Firebase>&g=<gruppo>` con il messaggio per WhatsApp (istruzioni Android/iPhone incluse). Il link si collega da solo solo su installazioni vuote e accetta solo indirizzi Firebase. Su iPhone aggiungere l'app alla Home mentre il link è aperto.
+### Invita giocatori (v1.921) — dalla v1.934 è la schermata «Invita»
+Menu Altro → **Invita** (o card «Invita gli amici» nel carosello della home; in Impostazioni → Utilità resta un pulsante «Apri»). La schermata ha due scelte: 1) invitare un giocatore nel proprio gruppo; 2) far conoscere l'app a un altro gruppo (link generico all'app, istruzioni di installazione, link alla guida su GitHub). Per la prima scelta l'app genera il link `…/amici-fc.html?db=<Firebase>&g=<gruppo>` con il messaggio per WhatsApp (istruzioni Android/iPhone incluse). Il link si collega da solo solo su installazioni vuote e accetta solo indirizzi Firebase. Su iPhone aggiungere l'app alla Home mentre il link è aperto.
 
 ### Effetti sonori e formazioni AI (v1.930)
 Impostazioni → Configurazione → Effetti sonori (acceso di default): suono del pallone centrale e fischio finale con boato quando si salva una partita nuova (in tutte e quattro le modalità). Le formazioni con AI usano la stessa catena di provider e le stesse chiavi (anche condivise) delle altre funzioni AI.
+
+### Lingua e traduzioni (v1.935)
+Impostazioni → Configurazione → Lingua (Italiano / English). Il testo italiano nel codice è la chiave di traduzione (`t('…')`); le traduzioni stanno in `lang/<codice>.json` (da pubblicare nella cartella `lang/`). Se una voce manca resta in italiano. Con l'inglese anche i testi scritti dall'AI escono in inglese. La conversione delle schermate procede a blocchi: finora barra, menu Altro, tessere home e schermata Invita.
