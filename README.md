@@ -137,4 +137,4 @@ Creato e sviluppato da **Alby** ⚽ — *«Il calcetto non è solo uno sport, è
 **Tutti i diritti riservati.** Puoi usare l'app online; per riutilizzare il codice serve l'autorizzazione dell'autore (vedi [LICENSE](LICENSE)).
 
 ## Crediti foto
-Le 5 foto di archivio del Giornale (`foto/g1–g5.jpg`) provengono da [Pexels](https://www.pexels.com) e sono usate secondo la [licenza Pexels](https://www.pexels.com/license/) (uso e modifica liberi, attribuzione non obbligatoria). Vengono mostrate solo modificate (bianco e nero a punti).
+Le 5 foto di archivio del Giornale (incorporate nell’app) provengono da [Pexels](https://www.pexels.com) e sono usate secondo la [licenza Pexels](https://www.pexels.com/license/) (uso e modifica liberi, attribuzione non obbligatoria). Vengono mostrate solo modificate (bianco e nero a punti).

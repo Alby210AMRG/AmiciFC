@@ -1,3 +1,12 @@
+## App v1.940 — 2026-12-09 — Foto del Giornale incorporate nell'app
+
+- Le 5 foto di archivio del Giornale (Pexels) ora sono dentro `amici-fc.html` (`GZ_STOCK`, immagini in base64 generate da script dai file originali, Regola 25) invece che nella cartella `foto/`, che è stata eliminata dal repository. Si vedono anche offline e prima di essere mai state scaricate.
+- Correzione: in v1.939 il testo diceva "incorporate nell'HTML", ma in realtà l'app le caricava da `foto/g1–g5.jpg`.
+- Il file cresce di circa 280 KB (da 3,50 a 3,79 MB): le foto erano già in bianco e nero e compresse, ricomprimerle non fa risparmiare.
+- Nessun cambiamento per chi usa l'app (Manuale invariato). README IT/EN aggiornati.
+
+---
+
 ## App v1.939 — 2026-12-09 — Giornale dello Sportivo
 
 - Nuova schermata **Giornale** al posto di Stats nella barra in basso (Statistiche restano nel menu Altro). Layout da giornale, tema chiaro/scuro.

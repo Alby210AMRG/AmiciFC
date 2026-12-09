@@ -139,4 +139,4 @@ Created and developed by **Alby** ⚽ — *"Football is not just a sport, it is 
 **All rights reserved.** You are welcome to use the hosted app; reusing the code requires the author's permission (see [LICENSE](LICENSE)).
 
 ## Photo credits
-The 5 archive photos of the Gazette (`foto/g1–g5.jpg`) come from [Pexels](https://www.pexels.com) and are used under the [Pexels license](https://www.pexels.com/license/) (free to use and modify, attribution not required). They are only shown modified (halftone black & white).
+The 5 archive photos of the Gazette (embedded in the app) come from [Pexels](https://www.pexels.com) and are used under the [Pexels license](https://www.pexels.com/license/) (free to use and modify, attribution not required). They are only shown modified (halftone black & white).
