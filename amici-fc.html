@@ -9957,7 +9957,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.940',date:'2026-12-09',items:[
+    const changelogEntries = [{version:'v1.941',date:'2026-12-11',items:[
+      '📰 Giornale: non aspetta più fino a sabato se il Trash Talk della partita è stato generato la sera stessa',
+      'Nel log di sistema il Giornale dice cosa sta aspettando'
+    ]},{version:'v1.940',date:'2026-12-09',items:[
       '📰 Giornale: le 5 foto di archivio sono ora dentro l\'app, così si vedono anche offline'
     ]},{version:'v1.939',date:'2026-12-09',items:[
       '📰 Nuovo: il Giornale dello Sportivo, al posto di Stats nella barra in basso (le Statistiche restano nel menu Altro)',
@@ -10542,7 +10545,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.940');
+    const appVersion = ref('1.941');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -17016,12 +17019,14 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       const gid = currentGroup.value.id;
       const out = { article: '', tt: null, prono: null, mosca: null, hof: null };
       out.article = String(r.m.commentoAI || '').trim();
-      let tt = null;
+      let tt = null, ttFromFb = false;
       try {
-        if (currentGroup.value.firebaseUrl) { const token = await getValidToken() || ''; tt = await _fbRead(`aiCards/trashTalk/${_aiCardGroupKey()}/${r.key}`, token); }
+        if (currentGroup.value.firebaseUrl) { const token = await getValidToken() || ''; tt = await _fbRead(`aiCards/trashTalk/${_aiCardGroupKey()}/${r.key}`, token); ttFromFb = !!tt?.cards; }
         if (!tt?.cards) { const ls = JSON.parse(localStorage.getItem('amicifc_tt_' + gid) || 'null'); if (ls?.cards) tt = ls; }
       } catch(e) {}
-      if (tt?.cards && (tt.generatedAt || 0) >= r.gateTs) {
+      // v1.941: il Trash Talk salvato su Firebase sotto la data della partita è di quella partita, a qualunque ora sia stato
+      // generato (es. «Rigenera» la sera stessa). Solo la copia locale, non legata alla data, deve essere del giro aperto.
+      if (tt?.cards && (ttFromFb || (tt.generatedAt || 0) >= r.gateTs)) {
         const cards = toArr(tt.cards).filter(c => c && c.testo).map(c => ({ emoji: c.emoji || '🔥', titolo: String(c.titolo || ''), testo: String(c.testo || '') }));
         if (cards.length) out.tt = { cards, firma: String(tt.firma || '') };
       }
@@ -17080,7 +17085,7 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       };
     };
 
-    let _gzRunning = false;
+    let _gzRunning = false, _gzWaitLogged = '';
     const _giornaleCheck = async (force = false) => {
       if (!currentGroup.value || _gzRunning) return false;
       const r = _roundState();
@@ -17098,7 +17103,15 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
         const anyPiece = !!(parts.article || parts.tt || parts.prono || parts.mosca);
         const deadline = r.gateTs + 30 * 3600000;           // sabato 12:00
         const noAiGrace = !_hasAnyAiKey() && !anyPiece && Date.now() >= r.gateTs + 3 * 3600000;
-        if (!(force || allIn || Date.now() >= deadline || noAiGrace)) return false;
+        if (!(force || allIn || Date.now() >= deadline || noAiGrace)) {
+          // v1.941: dire nel log cosa manca (una volta per edizione e per avvio), invece di aspettare in silenzio
+          if (_gzWaitLogged !== r.key) {
+            _gzWaitLogged = r.key;
+            const miss = [!parts.article && 'articolo', !parts.tt && 'Trash Talk', !parts.prono && 'Pronostico', !parts.mosca && 'Cronaca'].filter(Boolean).join(', ');
+            _aiLog('Giornale', '⏳ In attesa di: ' + miss + ' — esce al più tardi ' + new Date(deadline).toLocaleString('it-IT', { weekday: 'long', hour: '2-digit', minute: '2-digit' }));
+          }
+          return false;
+        }
         const snap = _gzBuildSnap(r, parts);
         const cnt = _gzPieces(snap);
         if (cur && !force && cnt <= _gzPieces(cur.snap)) return false;

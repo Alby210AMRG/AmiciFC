@@ -1,3 +1,12 @@
+## App v1.941 — 2026-12-11 — Fix: Giornale fermo fino a sabato
+
+- Bug (segnalato da Alby con log, partita del 10/12): il Giornale scartava il Trash Talk generato **prima** delle 6:00 del giorno dopo (qui alle 22:49 della sera della partita, da «Rigenera» o da un altro dispositivo), mentre il giro AI lo considerava valido e non lo rigenerava → il Giornale aspettava fino alla scadenza di sabato 12:00.
+- Fix in `_gzGather`: il Trash Talk letto da Firebase sotto `aiCards/trashTalk/<gruppo>/<AAAAMMGG>` conta sempre (la chiave lo lega già alla partita); la copia locale `amicifc_tt_<gid>`, non legata alla data, deve restare successiva all'apertura del giro.
+- `_giornaleCheck` ora scrive nel log cosa manca quando aspetta («⏳ In attesa di: … — esce al più tardi sabato 12:00»), una volta per edizione e per avvio.
+- Manuale invariato (il comportamento previsto non cambia).
+
+---
+
 ## App v1.940 — 2026-12-09 — Foto del Giornale incorporate nell'app
 
 - Le 5 foto di archivio del Giornale (Pexels) ora sono dentro `amici-fc.html` (`GZ_STOCK`, immagini in base64 generate da script dai file originali, Regola 25) invece che nella cartella `foto/`, che è stata eliminata dal repository. Si vedono anche offline e prima di essere mai state scaricate.
