@@ -274,7 +274,7 @@ Il pallone centrale cambia col calendario: Classic (sempre), Champions 15 set–
 Un admin può inserire le chiavi AI dall'Inspector (🔑 Chiavi AI condivise, cifrate, con tasto Prova) oppure dall'app con «☁️ Condividi le mie chiavi» (Impostazioni → AI). Gli altri admin le caricano da soli; se hanno una chiave propria usano quella.
 
 ### Cronaca della settimana — stile Mosca (v1.916)
-Ogni lunedì l'AI scrive una cronaca scherzosa (nome storpiato, scoop e voci di mercato inventate) sui giocatori con almeno 2 presenze nelle ultime 5 partite. Appare nella home, si condivide come immagine, si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana. Dall'Inspector (Cronaca Mosca) si vede ed elimina; la parola della Zona Pericolo si cambia/azzera da Inspector → Parola Zona Pericolo.
+Ogni lunedì l'AI scrive una cronaca scherzosa (nome storpiato, scoop e voci di mercato inventate) sui giocatori dell'ultima partita (con la loro forma nelle ultime 5; dalla v1.942, prima: almeno 2 presenze nelle ultime 5). Dalla v1.938 esce il giorno dopo la partita, non più il lunedì. Appare nella home, si condivide come immagine, si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana. Dall'Inspector (Cronaca Mosca) si vede ed elimina; la parola della Zona Pericolo si cambia/azzera da Inspector → Parola Zona Pericolo.
 
 
 ### Invita giocatori (v1.921) — dalla v1.934 è la schermata «Invita»
@@ -285,3 +285,6 @@ Impostazioni → Configurazione → Effetti sonori (acceso di default): suono de
 
 ### Lingua e traduzioni (v1.935)
 Impostazioni → Configurazione → Lingua (Italiano / English). Il testo italiano nel codice è la chiave di traduzione (`t('…')`); le traduzioni stanno in `lang/<codice>.json` (da pubblicare nella cartella `lang/`). Se una voce manca resta in italiano. Con l'inglese anche i testi scritti dall'AI escono in inglese. La conversione delle schermate procede a blocchi: finora barra, menu Altro, tessere home e schermata Invita.
+
+### Pronostico e Cronaca più mirati (v1.942)
+Il **Pronostico** sceglie primo marcatore, MVP e «disastro annunciato» solo tra i giocatori delle **ultime 3 partite**, con i loro numeri reali in quelle partite (presenze, gol, autogol, voto) più i totali di stagione: se l'AI cita qualcuno che non c'è, la risposta viene scartata. La **Cronaca** racconta i giocatori dell'**ultima partita**. Il **Trash Talk** di una partita lo scrive solo chi lo genera: il sync non salva più le card in memoria sotto la data dell'ultima partita.

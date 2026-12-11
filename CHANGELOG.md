@@ -1,3 +1,14 @@
+## App v1.942 — 2026-12-11 — Card AI: niente più testi vecchi, Pronostico e Cronaca sui giocatori giusti
+
+- **Bug Trash Talk «della settimana prima»** (partita del 10/12): `syncToCloud` prendeva le card Trash Talk in memoria (della partita precedente) e le scriveva sotto la data dell'**ultima** partita con `generatedAt` nuovo. Subito dopo il salvataggio di una partita nuova (sync automatico) nasceva così un Trash Talk finto per la partita nuova, che il giro del giorno dopo considerava già fatto. Fix: il sync non scrive più il Trash Talk; lo scrivono solo `_generateTrashTalk` / `_forceGenerateTrashTalk`.
+- **Bug Cronaca sovrascritta**: `syncToCloud` legge l'intero ramo `aiCards` all'inizio e lo riscriveva per intero con una PATCH ~40 s dopo: ciò che veniva scritto nel frattempo (qui la Cronaca, salvata 1 s dopo l'avvio del sync lanciato dal Pronostico) tornava alla copia vecchia. Stesso rischio per Giornale e blocchi. Fix: PATCH multi-percorso solo sui sotto-nodi gestiti dal sync — `aiCards/hallOfFame/<gruppo>/<mese>` (o il nodo intero se in formato vecchio), `aiCards/soprannomi/<gruppo>`, `aiCards/pronostico/<gruppo>` (solo se più recente di quello su Firebase). Cronaca, Giornale, Trash Talk e locks non vengono più toccati.
+- **Pronostico**: profili dei giocatori presenti nelle ultime 3 partite (ordinati per presenze), con presenze/gol/assist/autogol/voto/Uomo Partita/risultati nelle 3 e totali di stagione, più il riepilogo delle 3 partite con i marcatori. I tre nomi devono essere tra questi (un secondo tentativo, poi niente aggiornamento). Prima: i "primi 10" in ordine di salvataggio, solo totali e senza autogol (l'AI inventava autogol).
+- **Cronaca**: candidati = giocatori dell'ultima partita (le ultime 5 restano come contesto per gli spunti). Prima: almeno 2 presenze nelle ultime 5.
+- Manuale in-app, `MANUALE-AMICI-FC.md` e `lang/en.json` aggiornati (regola della Cronaca).
+- Per sistemare la settimana del 10/12: Zona Pericolo → Trash Talk «Azzera e Rigenera», Cronaca «Azzera e Rigenera», poi Giornale «Pubblica ora».
+
+---
+
 ## App v1.941 — 2026-12-11 — Fix: Giornale fermo fino a sabato
 
 - Bug (segnalato da Alby con log, partita del 10/12): il Giornale scartava il Trash Talk generato **prima** delle 6:00 del giorno dopo (qui alle 22:49 della sera della partita, da «Rigenera» o da un altro dispositivo), mentre il giro AI lo considerava valido e non lo rigenerava → il Giornale aspettava fino alla scadenza di sabato 12:00.

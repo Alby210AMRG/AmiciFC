@@ -6432,7 +6432,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>✍️ <strong>{{ t("Articolo automatico") }}</strong>{{ t(": con almeno una chiave AI, dopo il salvataggio l'articolo della partita (massimo 750 caratteri) si scrive da solo in background e si sincronizza appena pronto. Se l'admin che ha salvato non riesce a completarlo (chiude l'app o manca la rete), un altro admin con una chiave AI lo scrive al suo posto dopo circa mezz'ora.") }}</div>
             <div>⚽ <strong>{{ t("Palloni stagionali") }}</strong>{{ t(": il pallone centrale cambia col calendario — Classic sempre, Champions 15 set–1 giu, Special 15 lug–31 ago, Inverno 21 dic–20 mar, Natale 8 dic–6 gen, Capodanno 31 dic–3 gen.") }}</div>
             <div>🔑 <strong>{{ t("Chiavi AI condivise") }}</strong>{{ t(": (admin) Impostazioni → AI → «☁️ Condividi le mie chiavi» le rende disponibili agli altri admin, che le caricano da soli se non ne hanno una propria. Valgono per tutte le funzioni AI, formazioni comprese; si possono gestire anche dall'Inspector.") }}</div>
-            <div>📣 <strong>{{ t("Cronaca della settimana (stile Mosca)") }}</strong>{{ t(": il giorno dopo la partita (dalle 6:00) l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori attivi (almeno 2 presenze nelle ultime 5 partite). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.") }}</div>
+            <div>📣 <strong>{{ t("Cronaca della settimana (stile Mosca)") }}</strong>{{ t(": il giorno dopo la partita (dalle 6:00) l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori dell'ultima partita (con la loro forma nelle ultime 5). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.") }}</div>
             <div>📰 <strong>{{ t("Giornale dello Sportivo") }}</strong>{{ t(": nella barra in basso, esce una volta a settimana il giorno dopo la partita (dalle 6:00, al più tardi sabato alle 12:00). Raccoglie articolo, pagelle, Cronaca, Trash Talk, Pronostico, podio e Hall of Fame. Restano le ultime 3 edizioni e si esporta in PDF.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
             <div>📰 <strong>{{ t("Articolo della partita") }}</strong>{{ t(": ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.") }}</div>
@@ -9957,7 +9957,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.941',date:'2026-12-11',items:[
+    const changelogEntries = [{version:'v1.942',date:'2026-12-11',items:[
+      '🔥 Trash Talk: non compare più un Trash Talk con i dati della settimana prima subito dopo aver salvato una partita',
+      '📣 Cronaca: non viene più sovrascritta da una copia vecchia, e racconta i giocatori dell\'ultima partita',
+      '🔮 Pronostico: parla dei giocatori delle ultime 3 partite, con i loro numeri reali'
+    ]},{version:'v1.941',date:'2026-12-11',items:[
       '📰 Giornale: non aspetta più fino a sabato se il Trash Talk della partita è stato generato la sera stessa',
       'Nel log di sistema il Giornale dice cosa sta aspettando'
     ]},{version:'v1.940',date:'2026-12-09',items:[
@@ -10545,7 +10549,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.941');
+    const appVersion = ref('1.942');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -16752,10 +16756,42 @@ JSON ONLY: {"soprannomi":[{"n":1,"soprannome_ai":"...","confronto":"...","motiva
         return;
       }
       _aiLog('Pronostico','▶️ Generazione pronostico...');
-      const top3 = [...players].sort((a,b)=>(b.goalTotali||0)-(a.goalTotali||0)).slice(0,3);
-      const topMvp = [...players].sort((a,b)=>(b.uomoPartitaTotali||0)-(a.uomoPartitaTotali||0))[0];
-      const last3 = [...matches].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
-      const profili = players.slice(0,10).map(p=>({nome:p.soprannome||p.nome,gol:p.goalTotali||0,...(currentGroup.value?.trackAssist !== false ? {ast:p.assistTotali||0} : {}),voto:(p.mediaVoto||0).toFixed(1),uom:p.uomoPartitaTotali||0,pti:(p.mediaPunti||0).toFixed(1),...(p.squadraCuore ? {squadra_cuore:p.squadraCuore} : {})}));
+      // v1.942 (richiesta di Alby): il pronostico parla dei giocatori delle ULTIME 3 PARTITE, con i loro numeri reali in quelle
+      // 3 (presenze, gol, autogol, voto, risultati) più i totali di stagione. Prima: i "primi 10" in ordine di salvataggio, solo
+      // totali e senza autogol → l'AI sceglieva giocatori non presenti e inventava numeri.
+      const last3 = [...matches].filter(m => m?.data && m.risultato).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
+      const _ta = currentGroup.value?.trackAssist !== false;
+      const _rec = [];
+      for (const p of groupPlayers.value) {
+        const uid = String(p.uid || p.id);
+        let pres = 0, gol = 0, ast = 0, ag = 0, uom = 0, V = 0, N = 0, S = 0; const voti = [];
+        for (const m of last3) {
+          const st = (m.statisticheGiocatori || []).find(x => String(x.playerId) === uid);
+          if (!st) continue;
+          pres++; gol += st.goal || 0; ast += st.assist || 0; ag += st.autogol || 0; if (st.uomoPartita) uom++; if (st.voto > 0) voti.push(st.voto);
+          const inA = (m.squadraA || []).map(String).includes(uid), gA = m.risultato.goalA || 0, gB = m.risultato.goalB || 0;
+          const mine = inA ? gA : gB, th = inA ? gB : gA; if (mine > th) V++; else if (mine === th) N++; else S++;
+        }
+        if (!pres) continue;
+        _rec.push({ p, pres, gol, ast, ag, uom, V, N, S, voto: voti.length ? voti.reduce((a,b)=>a+b,0)/voti.length : 0 });
+      }
+      _rec.sort((a,b) => (b.pres - a.pres) || ((b.gol*2+b.ast) - (a.gol*2+a.ast)) || (b.voto - a.voto));
+      if (_rec.length < 4) { _aiLog('Pronostico', `⏭️ Skip: servono almeno 4 giocatori nelle ultime 3 partite (${_rec.length})`, false); return; }
+      const profili = _rec.slice(0, 16).map(r => ({
+        nome: String(r.p.soprannome || r.p.nome || '').trim(), ruolo: r.p.ruolo || 'Jolly',
+        presenze_ultime_3: r.pres, gol_ultime_3: r.gol, ...(_ta ? { assist_ultime_3: r.ast } : {}), autogol_ultime_3: r.ag,
+        ...(r.voto ? { voto_medio_ultime_3: +r.voto.toFixed(1) } : {}), uomo_partita_ultime_3: r.uom,
+        risultati_ultime_3: `${r.V}V ${r.N}N ${r.S}S`,
+        gol_stagione: r.p.goalTotali || 0, autogol_stagione: r.p.autogolTotali || 0, partite_stagione: r.p.partiteTotali || 0,
+        voto_medio_stagione: +(r.p.mediaVoto || 0).toFixed(1),
+        ...(r.p.squadraCuore ? { squadra_cuore: r.p.squadraCuore } : {})
+      }));
+      const _nomiOk = new Set(profili.map(x => x.nome));
+      const _nomeM = (id) => { const p = groupPlayers.value.find(x => String(x.uid) === String(id) || String(x.id) === String(id)); return p ? (p.soprannome || p.nome) : '?'; };
+      const _partite3 = last3.map(m => {
+        const marc = (m.statisticheGiocatori || []).filter(x => x.goal > 0).map(x => _nomeM(x.playerId) + (x.goal > 1 ? ' x' + x.goal : '')).join(', ');
+        return `${m.data}: ${(m.nomeSquadraA || 'A').trim()} ${m.risultato.goalA}-${m.risultato.goalB} ${(m.nomeSquadraB || 'B').trim()}${marc ? ' (gol: ' + marc + ')' : ''}`;
+      }).join('\n');
       const _firmePool = [
         'Luciano Spallucci','Carlo Ancelottone','Josè Mourinaccio','Pep Guardiolone',
         'Fabio Capellone','Arrigo Sacchettoni','Giovanni Trapattonaccio',
@@ -16766,16 +16802,23 @@ JSON ONLY: {"soprannomi":[{"n":1,"soprannome_ai":"...","confronto":"...","motiva
       ];
       const _firma = _firmePool[Math.floor(Date.now() / 86400000) % _firmePool.length];
       const prompt = `Sei un telecronista calcistico ironico. Basandoti SOLO sui dati reali, fai un pronostico per la prossima partita di calcetto tra amici.
-GIOCATORI: ${JSON.stringify(profili)}
-TOP SCORER: ${top3.map(p=>p.soprannome||p.nome).join(', ')}
-MVP PIÙ FREQUENTE: ${topMvp?.soprannome||topMvp?.nome||'?'}
-ULTIMI RISULTATI: ${last3.map(m=>`${m.risultato?.goalA||0}-${m.risultato?.goalB||0}`).join(', ')}
-REGOLE: basati sui dati reali, tono ironico mai offensivo. Se un giocatore ha squadra_cuore impostata, puoi usarla per una battuta se pertinente (es. un parallelo con la sua squadra del cuore), non è obbligatorio. Usa esattamente questa firma: "${_firma}".
+ULTIME 3 PARTITE:
+${_partite3}
+GIOCATORI DELLE ULTIME 3 PARTITE (dati reali, dal più presente): ${JSON.stringify(profili)}
+REGOLE: scegli primoGol, mvpPrevisto e disastroAnnunciato SOLO tra questi giocatori, preferendo chi è stato presente più spesso e chi ha fatto qualcosa di notevole nelle ultime 3; usa i nomi esattamente come scritti; nelle motivazioni cita SOLO numeri presenti nei dati (non inventare gol, autogol o voti); tono ironico mai offensivo. Se un giocatore ha squadra_cuore impostata, puoi usarla per una battuta se pertinente (es. un parallelo con la sua squadra del cuore), non è obbligatorio. Usa esattamente questa firma: "${_firma}".
 JSON ONLY: {"titolo":"...","primoGol":{"nome":"...","motivo":"..."},"mvpPrevisto":{"nome":"...","motivo":"..."},"disastroAnnunciato":{"nome":"...","motivo":"..."},"previsione_assurda":"...","firma":"${_firma}"}`;
       const raw = await _callAI(prompt, 1500); // Pronostico: JSON con 5 campi, può servire fino a 2048 tok su gruppi grandi
       if (!raw) { _aiLog('Pronostico','❌ Nessuna risposta',false); return; }
-      const parsed = _parseAIJson(raw);
+      let parsed = _parseAIJson(raw);
       if (!parsed?.titolo) { _aiLog('Pronostico','❌ JSON non valido',false); return; }
+      // v1.942: i tre nomi devono essere tra i giocatori delle ultime 3 partite; altrimenti un secondo tentativo, poi stop
+      const _nomiValidi = (x) => ['primoGol','mvpPrevisto','disastroAnnunciato'].every(k => !x?.[k]?.nome || _nomiOk.has(String(x[k].nome).trim()));
+      if (!_nomiValidi(parsed)) {
+        _aiLog('Pronostico','⚠️ Nome fuori dalle ultime 3 partite — riprovo', false);
+        const raw2 = await _callAI(prompt, 1500); const p2 = raw2 ? _parseAIJson(raw2) : null;
+        if (!p2?.titolo || !_nomiValidi(p2)) { _aiLog('Pronostico','❌ Anche il secondo tentativo cita giocatori non presenti — pronostico non aggiornato', false); return; }
+        parsed = p2;
+      }
       const _pronoId = (currentGroup.value.id||'') + '_pronostico_' + Date.now();
       aiPronostico.value = { ...parsed, generatedAt: Date.now(), cardId: _pronoId };
       localStorage.setItem('amicifc_prono_' + currentGroup.value.id, JSON.stringify(aiPronostico.value));
@@ -16796,7 +16839,7 @@ JSON ONLY: {"titolo":"...","primoGol":{"nome":"...","motivo":"..."},"mvpPrevisto
     // CRONACA DELLA SETTIMANA "alla Maurizio Mosca" (v1.916, richiesta di Alby 27/11/2026)
     // Card AI settimanale: esce il LUNEDI' (generata al primo avvio tra lunedi' e mercoledi',
     // cosi' non e' mai scritta prima della partita del giovedi'), racconta 4-5 giocatori con
-    // almeno 2 presenze nelle ultime 5 partite del gruppo, con spunti ricavati dai dati (forma,
+    // giocatori dell'ultima partita (v1.942; prima: almeno 2 presenze nelle ultime 5), con spunti ricavati dai dati (forma,
     // gol, voti, secchi, autogol) e una chiusa con pronostico. Salvata su Firebase in
     // aiCards/mosca/{gruppo} come le altre card AI, visibile e gestibile anche dall'Inspector.
     // ═══════════════════════════════════════════════════════════════════════════
@@ -16827,7 +16870,8 @@ JSON ONLY: {"titolo":"...","primoGol":{"nome":"...","motivo":"..."},"mvpPrevisto
           const mine = inA ? gA : gB, th = inA ? gB : gA;
           if (mine > th) V++; else if (mine === th) N++; else Pp++;
         }
-        if (pres < 2) continue; // criterio di Alby: almeno 2 presenze nelle ultime 5
+        // v1.942 (richiesta di Alby): racconta chi ha giocato l'ULTIMA partita; le ultime 5 servono solo come contesto (forma)
+        if (!(ultime[0].statisticheGiocatori || []).some(s => String(s.playerId) === uid)) continue;
         const votoU = voti.length ? voti.reduce((a, b) => a + b, 0) / voti.length : 0;
         cand.push({ p, uid, pres, gol, ast, og, uom, V, N, P: Pp, votoU, votoS: p.mediaVoto || 0, golS: p.goalTotali || 0, partS: p.partiteTotali || 0 });
       }
@@ -16864,7 +16908,7 @@ JSON ONLY: {"titolo":"...","primoGol":{"nome":"...","motivo":"..."},"mvpPrevisto
         if (_roundFresh(aiMosca.value) && aiMosca.value?.servizi?.length) { _aiLog('Mosca', '⏭️ Cronaca di questa partita già presente'); return; }
       }
       const cc = _moscaCandidates();
-      if (!cc) { _aiLog('Mosca', '⏭️ Skip: servono almeno 3 partite e 3 giocatori con 2+ presenze nelle ultime 5', false); if (force) toast('Dati insufficienti per la cronaca (servono 3 partite e 3 giocatori con 2+ presenze nelle ultime 5)', 'info', 4500); return; }
+      if (!cc) { _aiLog('Mosca', '⏭️ Skip: servono almeno 3 partite e 3 giocatori nell\'ultima partita', false); if (force) toast('Dati insufficienti per la cronaca (servono 3 partite e 3 giocatori nell\'ultima partita)', 'info', 4500); return; }
       const ultimaData = cc.ultime[0].data;
       if (!force && (Date.now() - new Date(ultimaData + 'T12:00:00').getTime()) > 10 * 24 * 3600 * 1000) { _aiLog('Mosca', '⏭️ Skip: nessuna partita negli ultimi 10 giorni'); return; }
       const scelti = _moscaPick(cc.candidati);
@@ -21993,38 +22037,13 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
         // Merge: le card locali sovrascrivono quelle Firebase (sono più aggiornate)
         const _gKey = _aiCardGroupKey();
 
-        // TrashTalk — scrivi sempre nel formato nuovo {YYYYMMDD: {cards, generatedAt, createdBy}}
-        // NON scrivere l'array piatto (formato legacy) che romperebbe la struttura su Firebase
-        if (aiCardsTrashTalk.value?.length) {
-          cloudAiCards.trashTalk = cloudAiCards.trashTalk || {};
-          // Ricava dateKey dalla data dell'ultima partita del gruppo corrente
-          const _ttMatches = allGroups.find(ag => ag.group?.nome === currentGroup.value?.nome)?.matches || [];
-          const _lastMatch = [..._ttMatches].sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0];
-          const _ttDateKey = (_lastMatch?.data||'').replace(/-/g,'') || String(Date.now()).slice(0,8);
-          const _ttEmail = (JSON.parse(localStorage.getItem('amicifc_fb_user')||'null'))?.email || 'sync';
-          // Preserva eventuali altri dateKey già su Firebase (non sovrascrivere solo quello corrente)
-          const _existingTT = cloudAiCards.trashTalk[_gKey];
-          if (_existingTT && typeof _existingTT === 'object' && !Array.isArray(_existingTT)) {
-            // Già nel formato nuovo — aggiorna solo il dateKey dell'ultima partita
-            cloudAiCards.trashTalk[_gKey] = {
-              ..._existingTT,
-              [_ttDateKey]: {
-                cards: aiCardsTrashTalk.value,
-                generatedAt: (_existingTT[_ttDateKey]?.generatedAt) || Date.now(),
-                createdBy: (_existingTT[_ttDateKey]?.createdBy) || _ttEmail,
-              }
-            };
-          } else {
-            // Formato legacy o assente — crea struttura nuova
-            cloudAiCards.trashTalk[_gKey] = {
-              [_ttDateKey]: {
-                cards: aiCardsTrashTalk.value,
-                generatedAt: Date.now(),
-                createdBy: _ttEmail,
-              }
-            };
-          }
-        }
+        // v1.942: il sync NON scrive più il Trash Talk. Lo scrive solo chi lo genera (_generateTrashTalk /
+        // _forceGenerateTrashTalk), direttamente su aiCards/trashTalk/{gruppo}/{AAAAMMGG}. Prima qui si prendevano le card
+        // in memoria (della partita precedente) e si salvavano sotto la data dell'ULTIMA partita: subito dopo il salvataggio
+        // di una partita nuova questo creava un Trash Talk «finto» con i dati della settimana prima (bug del 10/12/2026).
+        // v1.942: il sync scrive solo i sotto-percorsi che gestisce (PATCH multi-percorso), mai l'intero ramo aiCards:
+        // così Cronaca, Giornale, Trash Talk e blocchi scritti nel frattempo da altre funzioni non vengono riportati indietro.
+        const _aiPatch = {};
 
         // HoF — merge come TrashTalk: preserva eventuali altri mesi già su Firebase, aggiorna
         // solo la chiave del mese corrente (bug fix 10/7/2026 — prima sovrascriveva l'intero
@@ -22055,6 +22074,9 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
           const _localGenAt = aiCardsHallOfFame.value?.generatedAt || 0;
           const _hofWinner = (_existingForThisMonth && _cloudGenAt >= _localGenAt) ? _existingForThisMonth : aiCardsHallOfFame.value;
           cloudAiCards.hallOfFame[_gKey] = { ..._baseMonths, [_hofMeseKey]: _hofWinner };
+          // v1.942: formato nuovo → scrivo solo il mese; formato vecchio/assente → l'intero nodo del gruppo (migrazione)
+          if (_existingHof && typeof _existingHof === 'object' && !_existingHof.fame) _aiPatch[`aiCards/hallOfFame/${_gKey}/${_hofMeseKey}`] = _hofWinner;
+          else _aiPatch[`aiCards/hallOfFame/${_gKey}`] = cloudAiCards.hallOfFame[_gKey];
         }
 
         // Soprannomi: prima prova in locale, poi dal path dedicato Firebase
@@ -22078,6 +22100,7 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
           if (_nicks && Object.keys(_nicks).length > 0) {
             cloudAiCards.soprannomi = cloudAiCards.soprannomi || {};
             cloudAiCards.soprannomi[_gKey] = _nicks;
+            _aiPatch[`aiCards/soprannomi/${_gKey}`] = _nicks;
             // Aggiorna anche il locale
             if (!aiNicknames.value || Object.keys(aiNicknames.value).length === 0) {
               aiNicknames.value = _nicks;
@@ -22092,7 +22115,12 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
         // Pronostico
         if (aiPronostico.value?.titolo) {
           cloudAiCards.pronostico = cloudAiCards.pronostico || {};
-          cloudAiCards.pronostico[_gKey] = aiPronostico.value;
+          // v1.942: solo se più recente di quello su Firebase (non riportare indietro un pronostico di un altro dispositivo)
+          const _cloudPr = cloudAiCards.pronostico[_gKey];
+          if (!_cloudPr?.titolo || (aiPronostico.value.generatedAt || 0) > (_cloudPr.generatedAt || 0)) {
+            cloudAiCards.pronostico[_gKey] = aiPronostico.value;
+            _aiPatch[`aiCards/pronostico/${_gKey}`] = aiPronostico.value;
+          }
         }
 
         // (La cronaca Mosca NON passa da qui: vive solo in aiCards/mosca, che questo payload conserva così com'è.
@@ -22281,7 +22309,7 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
           lastModified: Date.now(),
           appVersion: appVersion.value,
           groups: allGroups,
-          aiCards: cloudAiCards,
+          ..._aiPatch, // v1.942: solo i sotto-percorsi delle card AI gestite dal sync (vedi sopra), mai l'intero ramo aiCards
           playerPhotosMigrated: _photosMigrated
         };
 
