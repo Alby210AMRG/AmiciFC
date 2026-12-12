@@ -1,3 +1,14 @@
+## App v1.943 — 2026-12-12 — Giornale in primo piano (critical)
+
+- **Card «prima pagina»** nel carosello (`giornaleCard` rifatta): testata, numero e data dell'edizione, titolo, prima frase dell'articolo, foto a punti dell'edizione (`_gzPhotoFor(..., 'pdf')`, ref `giornaleCardPhoto`), risultato, MVP, rubriche presenti, striscia «Leggi l'edizione». Fascia rossa «Edizione straordinaria» finché l'edizione non è letta. Resta nel carosello finché esiste un'edizione (prima: solo finché non letta).
+- **Posizione fissa**: `_fyShuffle` non mescola più le card con `pinAt` → il Giornale è la 1ª card se non letto, la 3ª dopo la lettura. Bug trovato: prima la card veniva mescolata a caso con le altre, per questo spesso non si vedeva.
+- **Arrivo da Firebase**: `_giornaleLoad` ricostruisce il carosello (in Home) se arriva un'edizione nuova dopo l'avvio; prima la card compariva solo al riavvio.
+- **Barra**: sotto «Giornale» la data dell'ultima edizione (`giornaleNavDate`, es. «ven 11/12»), evidenziata finché non letta.
+- `version.json` con `critical: true`: aggiornamento automatico per tutti (serve a portare il telefono rimasto alla v1.940 sul sync corretto della v1.942).
+- Manuale (in-app e `.md`) e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.942 — 2026-12-11 — Card AI: niente più testi vecchi, Pronostico e Cronaca sui giocatori giusti
 
 - **Bug Trash Talk «della settimana prima»** (partita del 10/12): `syncToCloud` prendeva le card Trash Talk in memoria (della partita precedente) e le scriveva sotto la data dell'**ultima** partita con `generatedAt` nuovo. Subito dopo il salvataggio di una partita nuova (sync automatico) nasceva così un Trash Talk finto per la partita nuova, che il giro del giorno dopo considerava già fatto. Fix: il sync non scrive più il Trash Talk; lo scrivono solo `_generateTrashTalk` / `_forceGenerateTrashTalk`.

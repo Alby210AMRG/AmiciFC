@@ -31,6 +31,7 @@ Tutti questi contenuti si rigenerano da soli quando servono (nuova partita, sopr
 - Nella barra in basso (al posto di Stats; le Statistiche sono nel menu Altro). Esce **una volta a settimana**, il giorno dopo la partita dalle 6:00, al più tardi **sabato alle 12:00**.
 - Contiene: articolo con foto in bianco e nero a punti, pagelle per squadra (★ MVP, 🧤 portiere), Cronaca di Mosca, Trash Talk e Pronostico, podio top 5 (toccalo per la classifica completa) e Hall of Fame corrente.
 - Lo pubblica il primo admin che apre l'app; se nessuno usa l'AI esce comunque, senza le rubriche AI. Restano leggibili le **ultime 3 edizioni** e si esporta in **PDF** (A4).
+- Quando esce un'edizione nuova, sotto «Giornale» nella barra compare la **data** e nella Home c'è una card **«prima pagina»** (titolo, foto, risultato, MVP, rubriche) con la fascia rossa «Edizione straordinaria» finché non la leggi; si tocca per aprire il Giornale e resta nel carosello fino all'edizione successiva (v1.943).
 - Zona Pericolo → «Giornale dello Sportivo»: «Pubblica ora» (prova) ed «Elimina ultima».
 
 ## Statistiche e Classifiche

@@ -407,6 +407,26 @@ body {
 .nav-item.nav-giornale { color: #60a5fa; }
 [data-theme="light"] .nav-item.nav-giornale { color: #FFFFFF; }
 .nav-item.nav-giornale.gz-new svg { animation: gzPulse 1.8s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(255,90,77,.65)); }
+.nav-item.nav-giornale.gz-has-date { gap: 2px; padding-top: 4px; padding-bottom: 4px; }
+.nav-item.nav-giornale.gz-has-date svg { width: 24px; height: 24px; }
+.gz-date { font-size: 0.56rem; font-weight: 600; line-height: 1; opacity: .7; text-transform: lowercase; }
+.nav-item.nav-giornale.gz-new .gz-date { opacity: 1; color: #ffb547; }
+[data-theme="light"] .nav-item.nav-giornale.gz-new .gz-date { color: #fff3c4; }
+.gzc { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; background: #f4efe2; color: #1d1a14; font-family: Georgia, 'Times New Roman', serif; border: 1px solid #2a2620; border-radius: 20px; overflow: hidden; }
+.gzc-flash { background: #b3261e; color: #fff; font: 800 0.62rem var(--font-body); letter-spacing: 3px; text-align: center; padding: 5px; animation: gzFlash 1.6s ease-in-out infinite; }
+@keyframes gzFlash { 0%,100% { background: #b3261e; } 50% { background: #d9362b; } }
+.gzc-mast { padding: 8px 14px 0; text-align: center; border-bottom: 3px double #1d1a14; }
+.gzc-title { font-size: 1.35rem; font-weight: 700; letter-spacing: .3px; line-height: 1.1; }
+.gzc-meta { display: flex; justify-content: space-between; gap: 6px; font: 600 0.6rem var(--font-body); color: #5a5246; padding: 4px 0; }
+.gzc-body { display: grid; grid-template-columns: minmax(0,1fr) 124px; gap: 12px; padding: 12px 14px 8px; flex: 1; min-height: 0; }
+.gzc-txt { min-height: 0; overflow: hidden; }
+.gzc-head { font-size: 1.3rem; line-height: 1.15; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.gzc-sub { font: 0.76rem/1.45 var(--font-body); color: #4a443a; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gzc-photo { height: 124px; border: 1px solid #1d1a14; background: #d9d2c0 center/cover no-repeat; }
+.gzc-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 8px; font: 700 0.6rem var(--font-body); }
+.gzc-chips span { border: 1px solid #1d1a14; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+.gzc-cta { background: #1d1a14; color: #f4efe2; font: 800 0.74rem var(--font-body); text-align: center; padding: 9px 9px 22px; letter-spacing: .5px; }
+@media (prefers-reduced-motion: reduce) { .gzc-flash { animation: none; } }
 .gz-dot { position: absolute; top: 5px; left: calc(50% + 9px); width: 10px; height: 10px; border-radius: 50%; background: #ff5a4d; border: 1.5px solid var(--bg2, #1a1b1f); }
 @keyframes gzPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2) rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .nav-item.nav-giornale.gz-new svg { animation: none; } }
@@ -2675,7 +2695,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
                  hanno già la propria (o restano volutamente pulite) — questa copre gli altri tipi,
                  usando l'emoji già presente nel testo/icona della card se c'è, altrimenti il
                  fallback in heroWatermarkEmoji(). -->
-            <div v-if="!['stat','trashTalk','hallFame','hallShame','pronoMini','moscaMini','nickCard','infortunio','fantasma','welcome','assenza'].includes(s.type)"
+            <div v-if="!['stat','trashTalk','hallFame','hallShame','pronoMini','moscaMini','nickCard','infortunio','fantasma','welcome','assenza','giornaleCard'].includes(s.type)"
               style="position:absolute;right:-6px;bottom:-16px;font-size:120px;line-height:1;opacity:.10;pointer-events:none;transform:rotate(-6deg)">{{heroWatermarkEmoji(s)}}</div>
             <!-- ── Welcome card (prima del caricamento dati) ── -->
             <template v-if="s.type==='welcome'">
@@ -2728,11 +2748,22 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               </div>
             </template>
             <template v-else-if="s.type==='giornaleCard'">
-              <div style="position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;flex:1;padding:20px 18px 16px">
-                <div style="font-size:2.6rem;margin-bottom:10px;line-height:1;display:inline-block;animation:heroIconBounce 2s ease-in-out infinite;width:fit-content">{{s.icon}}</div>
-                <div style="font-size:0.65rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(253,230,138,0.9);margin-bottom:6px">{{ t('GIORNALE DELLO SPORTIVO') }}</div>
-                <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.25">{{s.titolo}}</div>
-                <div style="font-size:0.82rem;color:rgba(255,255,255,0.7);line-height:1.55">{{s.testo}}</div>
+              <!-- v1.943: prima pagina di giornale -->
+              <div class="gzc">
+                <div v-if="giornaleHasNew" class="gzc-flash">{{ t('EDIZIONE STRAORDINARIA') }}</div>
+                <div class="gzc-mast">
+                  <div class="gzc-title">{{ t('Giornale dello Sportivo') }}</div>
+                  <div class="gzc-meta"><span>Amici FC</span><span>{{ t('N.') }} {{s.n}} · {{s.dateLabel}}</span><span>{{ t('Gratis') }}</span></div>
+                </div>
+                <div class="gzc-body">
+                  <div class="gzc-txt">
+                    <div class="gzc-head">{{s.head}}</div>
+                    <div v-if="s.sub" class="gzc-sub">{{s.sub}}</div>
+                  </div>
+                  <div class="gzc-photo" :style="giornaleCardPhoto ? 'background-image:url('+giornaleCardPhoto+')' : ''"></div>
+                </div>
+                <div class="gzc-chips"><span>{{s.score}}</span><span v-if="s.mvp">★ {{s.mvp}}</span><span v-for="r in s.rub" :key="r">{{r}}</span></div>
+                <div class="gzc-cta">{{ giornaleHasNew ? t("Leggi l'edizione") : t("Rileggi l'edizione") }} →</div>
               </div>
             </template>
             <template v-else-if="s.type==='manualCard'">
@@ -6434,6 +6465,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🔑 <strong>{{ t("Chiavi AI condivise") }}</strong>{{ t(": (admin) Impostazioni → AI → «☁️ Condividi le mie chiavi» le rende disponibili agli altri admin, che le caricano da soli se non ne hanno una propria. Valgono per tutte le funzioni AI, formazioni comprese; si possono gestire anche dall'Inspector.") }}</div>
             <div>📣 <strong>{{ t("Cronaca della settimana (stile Mosca)") }}</strong>{{ t(": il giorno dopo la partita (dalle 6:00) l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori dell'ultima partita (con la loro forma nelle ultime 5). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.") }}</div>
             <div>📰 <strong>{{ t("Giornale dello Sportivo") }}</strong>{{ t(": nella barra in basso, esce una volta a settimana il giorno dopo la partita (dalle 6:00, al più tardi sabato alle 12:00). Raccoglie articolo, pagelle, Cronaca, Trash Talk, Pronostico, podio e Hall of Fame. Restano le ultime 3 edizioni e si esporta in PDF.") }}</div>
+            <div>🗞️ {{ t("Quando esce un'edizione nuova, sotto «Giornale» nella barra compare la data e nella Home c'è la sua prima pagina (fascia «Edizione straordinaria» finché non la leggi): toccala per aprirla. La card resta fino all'edizione successiva.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
             <div>📰 <strong>{{ t("Articolo della partita") }}</strong>{{ t(": ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.") }}</div>
             <div>🔮 <strong>{{ t("Risultato più probabile") }}</strong>{{ t(": calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.") }}</div>
@@ -7535,10 +7567,11 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       {{ t('Home') }}
     </button>
     <!-- Giornale (v1.939: al posto di Stats, che resta nel menu Altro) -->
-    <button class="nav-item nav-giornale" :class="{'gz-new': giornaleHasNew}" @click="currentView='giornale'" style="-webkit-tap-highlight-color:transparent">
+    <button class="nav-item nav-giornale" :class="{'gz-new': giornaleHasNew, 'gz-has-date': !!giornaleNavDate}" @click="currentView='giornale'" style="-webkit-tap-highlight-color:transparent">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V4zm16 4h-1v9a1 1 0 0 0 2 0V9a1 1 0 0 0-1-1zM7 7v4h8V7H7zm0 6v1.5h8V13H7zm0 3v1.5h5V16H7z"/></svg>
       <span v-if="giornaleHasNew" class="gz-dot"></span>
       {{ t('Giornale') }}
+      <span v-if="giornaleNavDate" class="gz-date">{{ giornaleNavDate }}</span>
     </button>
     <!-- FAB Play -->
     <button class="nav-item center-btn" :style="ballThemeStyle" @click="ballTap" @touchstart="$event.currentTarget.classList.add('pressed')" @touchend="$event.currentTarget.classList.remove('pressed')" @touchcancel="$event.currentTarget.classList.remove('pressed')" title="Nuova Partita">
@@ -9957,7 +9990,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.942',date:'2026-12-11',items:[
+    const changelogEntries = [{version:'v1.943',date:'2026-12-12',items:[
+      '🗞️ Giornale: nuova card «prima pagina» in Home, resta tutta la settimana e si tocca per leggerlo',
+      '📅 Sotto «Giornale» nella barra compare la data dell\'ultima edizione',
+      '⚡ Aggiornamento importante: si installa da solo'
+    ]},{version:'v1.942',date:'2026-12-11',items:[
       '🔥 Trash Talk: non compare più un Trash Talk con i dati della settimana prima subito dopo aver salvato una partita',
       '📣 Cronaca: non viene più sovrascritta da una copia vecchia, e racconta i giocatori dell\'ultima partita',
       '🔮 Pronostico: parla dei giocatori delle ultime 3 partite, con i loro numeri reali'
@@ -10549,7 +10586,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.942');
+    const appVersion = ref('1.943');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -17052,8 +17089,11 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
         const token = await getValidToken() || '';
         const r = await fetch(`${getFirebaseBase()}/aiCards/giornale/${_aiCardGroupKey()}.json${token ? '?auth=' + token : ''}`, { cache: 'no-store' });
         if (!r.ok || currentGroup.value?.id !== gid) return;
+        const _prevTop = giornaleEds.value[0]?.key || '';
         giornaleEds.value = _gzFromRemote(await r.json());
         _gzSave();
+        // v1.943: edizione nuova arrivata da Firebase dopo l'avvio → ricostruisco il carosello (prima la card arrivava solo al riavvio)
+        if ((giornaleEds.value[0]?.key || '') !== _prevTop && currentView.value === 'home' && typeof _heroLaunch === 'function') { try { _heroLaunch(); } catch(e) {} }
         if (giornaleSel.value >= giornaleEds.value.length) giornaleSel.value = 0;
       } catch(e) { _aiLog('Giornale', '⚠️ Lettura: ' + e.message, false); }
     };
@@ -17370,10 +17410,32 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       giornaleEds.value = giornaleEds.value.filter(x => x.key !== e.key); giornaleSel.value = 0; _gzSave();
       toast(t('Edizione eliminata'), 'success', 2500);
     };
+    // v1.943: card «prima pagina» del Giornale nel carosello. Resta finché c'è un'edizione (fino alla successiva);
+    // finché non è letta ha la fascia «Edizione straordinaria» ed è la prima card, dopo la lettura va in 3ª posizione.
+    const _gzDateLabel = (ts, opt) => { try { return ts ? new Date(ts).toLocaleDateString(_gzLoc(), opt) : ''; } catch(e) { return ''; } };
+    const giornaleNavDate = computed(() => _gzDateLabel(giornaleEds.value[0]?.publishedAt, { weekday: 'short', day: '2-digit', month: '2-digit' }));
+    const giornaleCardPhoto = ref('');
     const _buildGiornaleCard = () => {
-      const e = giornaleEds.value[0];
-      return { type: 'giornaleCard', dur: 7000, icon: '📰', titolo: t('È uscito il Giornale! 📰'), testo: t('Edizione n. {n}: «{titolo}». Tocca per leggerla.', { n: e?.n || '', titolo: (e?.snap?.titolo || ((e?.snap?.teamA?.nome || '') + ' ' + (e?.snap?.teamA?.goal ?? '') + '-' + (e?.snap?.teamB?.goal ?? '') + ' ' + (e?.snap?.teamB?.nome || ''))).slice(0, 90) }), bg: 'linear-gradient(145deg,#1a1710,#4a3f22 60%,#a58a3c)', dest: 'giornale' };
+      const e = giornaleEds.value[0] || {}; const sn = e.snap || {};
+      const a = sn.teamA || {}, b = sn.teamB || {};
+      const score = `${a.nome || ''} ${a.goal ?? ''}-${b.goal ?? ''} ${b.nome || ''}`.trim();
+      const head = (sn.titolo || score).slice(0, 110);
+      let sub = String(sn.article || '').replace(/\s+/g, ' ').trim();
+      const dot = sub.search(/[.!?](\s|$)/); if (dot > 20) sub = sub.slice(0, dot + 1);
+      if (sub.length > 120) sub = sub.slice(0, 117).trim() + '…';
+      const mvp = [...(a.righe || []), ...(b.righe || [])].find(r => r.mvp);
+      const rub = [sn.tt?.cards?.length ? t('Trash Talk') : '', sn.prono?.titolo ? t('Pronostico') : '', sn.mosca?.servizi?.length ? t('Cronaca') : ''].filter(Boolean);
+      return { type: 'giornaleCard', dur: 9000, icon: '📰', n: e.n || '', key: e.key || '',
+        dateLabel: _gzDateLabel(e.publishedAt, { weekday: 'long', day: 'numeric', month: 'long' }),
+        head, sub: sn.titolo ? sub : '', score: `${a.goal ?? ''}-${b.goal ?? ''}`, mvp: mvp?.nome || '', rub,
+        titolo: t('È uscito il Giornale! 📰'), testo: head, bg: '#f4efe2', dest: 'giornale', pinAt: giornaleHasNew.value ? 0 : 2 };
     };
+    // Foto a punti della prima pagina (stessa foto dell'edizione, stile carta)
+    let _gzCardTok = 0;
+    watch(() => giornaleEds.value[0]?.key, async (k) => {
+      const tok = ++_gzCardTok; if (!k) { giornaleCardPhoto.value = ''; return; }
+      try { const url = await _gzPhotoFor(giornaleEds.value[0], 'pdf'); if (tok === _gzCardTok) giornaleCardPhoto.value = url; } catch(e) {}
+    }, { immediate: true });
 
     // ── Pronostico: Rigenera (solo se mancante/scaduto) vs Azzera e Rigenera (sempre da zero) ──
     const rigeneraPronostico = () => {
@@ -27221,11 +27283,14 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
     const heroUnifiedData = computed(() => _heroCards.value);
 
     const _fyShuffle = (arr) => {
-      const a = [...arr];
+      // v1.943: le card con pinAt (oggi solo il Giornale) non vengono mescolate: restano nella posizione indicata
+      const pins = arr.filter(x => x && x.pinAt != null);
+      const a = arr.filter(x => !(x && x.pinAt != null));
       for (let i=a.length-1; i>0; i--) {
         const j = Math.floor(Math.random()*(i+1));
         [a[i],a[j]] = [a[j],a[i]];
       }
+      pins.forEach(x => a.splice(Math.min(x.pinAt, a.length), 0, x));
       return a;
     };
 
@@ -27284,7 +27349,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       bg: _INVITECARD_BG,
       dest: 'invite',
     });
-    const _mixManualCard = (arr) => [...(giornaleHasNew.value ? [_buildGiornaleCard()] : []), ...arr, _buildManualCard(), _buildInviteCard()];
+    const _mixManualCard = (arr) => [...(giornaleEds.value[0] ? [_buildGiornaleCard()] : []), ...arr, _buildManualCard(), _buildInviteCard()]; // v1.943: la card del Giornale resta tutta la settimana
 
     // Estratta in funzione a sé (10/8/2026, fix bug segnalato da Alby: dopo l'archiviazione, il
     // "riprova tra 1s" più sotto — per quando le card AI non sono ancora pronte al primo avvio —
@@ -27833,7 +27898,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       exportData, openExportModal, toggleExportGroup, doExport, importData, resetData, showIOSection, inviteGroupSel, inviteGroups, inviteGroupEff, inviteLink, inviteMessage, shareInvite, ioGroupId, ioLastN, ioIncludeFoto, doExportCompleto, doExportPartite,
       checkForUpdates, doUpdate, optimizePlayerPhotos, optimizingPhotos, optimizeResult,
       confirmDeleteModal, askDeleteMatch, confirmDeleteDo, regenerateNewspaper,
-      giornaleEds, giornaleSel, giornaleCur, giornaleHasNew, giornaleHtml, giornaleStatusLine, giornaleClick, giornaleEdLabel, giornaleExportPdf, giornalePdfBusy, giornalePubblicaOra, giornaleEliminaUltima, quickInvite, appInviteLink, appInviteMessage, shareAppInvite, t, setLang, curLang, LANGS, takeoverMissingComments: _takeoverMissingComments, autoCommentForMatch: _autoCommentForMatch, retryAutoComments: _retryAutoComments,
+      giornaleEds, giornaleSel, giornaleCur, giornaleHasNew, giornaleNavDate, giornaleCardPhoto, giornaleHtml, giornaleStatusLine, giornaleClick, giornaleEdLabel, giornaleExportPdf, giornalePdfBusy, giornalePubblicaOra, giornaleEliminaUltima, quickInvite, appInviteLink, appInviteMessage, shareAppInvite, t, setLang, curLang, LANGS, takeoverMissingComments: _takeoverMissingComments, autoCommentForMatch: _autoCommentForMatch, retryAutoComments: _retryAutoComments,
       showEditMatch, editingMatch, openEditMatch, regenAIComment, aiRegenLoading, movePlayerInEdit, saveEditMatch,
       editSostForm, editSostitutoOptions, addSostituzioneToEditingMatch, removeSostituzioneFromEditingMatch,
       shareStatsPNG, formatMeseHoF, openSendFormation, heroUnifiedData, heroUnifiedIdx, heroSwipeDelta, heroSwipeDragging, heroScrollHasMore, homeSegIdx, homeSegHL, setHomeSeg, heroTS, heroTM, heroTE, heroMD, heroMM, heroMU, heroClick, showLogModal, appLogs, clearLogs, copyLogs, logEvent, logFilter, showNuovaMenu, showSendFormation, sendFormationData, sendCode, sendText, copyToClipboard, showReceiveForm, receiveInput, receiveLoading, importFormation,
