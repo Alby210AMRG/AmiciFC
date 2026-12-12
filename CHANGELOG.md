@@ -1,3 +1,13 @@
+## App v1.944 — 2026-12-12 — Card del Giornale visibile, rubrica Traguardi, «Chi l'ha visto?» senza Mercenari (critical)
+
+- **Bug card Giornale (v1.943)**: `_heroLaunch()` parte una sola volta (`_heroLaunched`) e le edizioni si caricano dopo, quindi la card non entrava mai nel carosello già costruito (e il «ricostruisci» della v1.943 non faceva nulla). Nuova `_gzHeroRefresh()`: inserisce/aggiorna la card direttamente in `_heroCards` (1ª se non letta, 3ª dopo), chiamata quando le edizioni arrivano (locale e Firebase) e dopo la pubblicazione.
+- **Rubrica «Traguardi della settimana»** (blocco `ach`, anche nel PDF): `_gzAchievementsFor(m)` confronta per ogni giocatore della partita gli achievement con le partite fino alla precedente e fino a questa (`_computeSubsetStats`); per quelli di carriera e Hall of Fame usa il registro (sbloccati dal giorno della partita). Salvato nell'edizione come `snap.achv`, raggruppato per giocatore; chip «🏅 Traguardi» sulla card.
+- **«Chi l'ha visto?»**: esclusi i giocatori Mercenari (vengono per definizione solo ogni tanto).
+- `critical: true` mantenuto finché tutti i dispositivi non hanno almeno la v1.943.
+- Le edizioni già pubblicate non hanno la rubrica: compare dalla prossima pubblicazione (o con «Pubblica ora»).
+
+---
+
 ## App v1.943 — 2026-12-12 — Giornale in primo piano (critical)
 
 - **Card «prima pagina»** nel carosello (`giornaleCard` rifatta): testata, numero e data dell'edizione, titolo, prima frase dell'articolo, foto a punti dell'edizione (`_gzPhotoFor(..., 'pdf')`, ref `giornaleCardPhoto`), risultato, MVP, rubriche presenti, striscia «Leggi l'edizione». Fascia rossa «Edizione straordinaria» finché l'edizione non è letta. Resta nel carosello finché esiste un'edizione (prima: solo finché non letta).

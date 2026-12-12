@@ -473,6 +473,10 @@ body {
 .gz-root .gz-card { border: 1px solid var(--gz-ink); padding: 7px 9px; font-size: 12px; line-height: 1.35; }
 .gz-root .gz-card h3 { margin: 0 0 3px; font: 800 10px var(--gz-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gz-red); }
 .gz-root .gz-card em { display: block; margin-top: 4px; font-size: 10px; color: var(--gz-ink2); }
+.gz-root .gz-ach { font: 12px/1.45 var(--gz-sans); }
+.gz-root .gz-ach div { padding: 4px 0; border-bottom: 1px dotted var(--gz-ink2); }
+.gz-root .gz-ach b { font: 900 14px var(--gz-serif); margin-right: 6px; }
+.gz-root .gz-ach span { white-space: nowrap; }
 .gz-root .gz-pod { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .gz-root .gz-pc { background: var(--gz-soft); padding: 6px 8px; cursor: pointer; }
 .gz-root .gz-pc h4 { margin: 0 0 4px; font: 800 9px var(--gz-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gz-ink2); }
@@ -6466,6 +6470,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>📣 <strong>{{ t("Cronaca della settimana (stile Mosca)") }}</strong>{{ t(": il giorno dopo la partita (dalle 6:00) l'AI scrive una cronaca scherzosa con scoop e voci di mercato inventate su alcuni giocatori dell'ultima partita (con la loro forma nelle ultime 5). Compare nella home, si condivide come immagine e si rigenera da Impostazioni → Zona Pericolo → Cronaca della settimana.") }}</div>
             <div>📰 <strong>{{ t("Giornale dello Sportivo") }}</strong>{{ t(": nella barra in basso, esce una volta a settimana il giorno dopo la partita (dalle 6:00, al più tardi sabato alle 12:00). Raccoglie articolo, pagelle, Cronaca, Trash Talk, Pronostico, podio e Hall of Fame. Restano le ultime 3 edizioni e si esporta in PDF.") }}</div>
             <div>🗞️ {{ t("Quando esce un'edizione nuova, sotto «Giornale» nella barra compare la data e nella Home c'è la sua prima pagina (fascia «Edizione straordinaria» finché non la leggi): toccala per aprirla. La card resta fino all'edizione successiva.") }}</div>
+            <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
             <div>📰 <strong>{{ t("Articolo della partita") }}</strong>{{ t(": ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.") }}</div>
             <div>🔮 <strong>{{ t("Risultato più probabile") }}</strong>{{ t(": calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.") }}</div>
@@ -9990,7 +9995,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.943',date:'2026-12-12',items:[
+    const changelogEntries = [{version:'v1.944',date:'2026-12-12',items:[
+      '🗞️ Giornale: la card «prima pagina» ora compare davvero nella Home',
+      '🏅 Giornale: nuova rubrica «Traguardi della settimana» con gli achievement sbloccati nella partita',
+      '🕵️ «Chi l\'ha visto?» non considera più i Mercenari'
+    ]},{version:'v1.943',date:'2026-12-12',items:[
       '🗞️ Giornale: nuova card «prima pagina» in Home, resta tutta la settimana e si tocca per leggerlo',
       '📅 Sotto «Giornale» nella barra compare la data dell\'ultima edizione',
       '⚡ Aggiornamento importante: si installa da solo'
@@ -10586,7 +10595,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.943');
+    const appVersion = ref('1.944');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -17082,6 +17091,7 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       if (!currentGroup.value) return;
       const gid = currentGroup.value.id;
       try { const ls = JSON.parse(localStorage.getItem(_gzLsKey()) || 'null'); giornaleEds.value = Array.isArray(ls) ? ls : []; } catch(e) { giornaleEds.value = []; }
+      _gzHeroRefresh();
       try { giornaleSeen.value = localStorage.getItem(_gzSeenKey()) || ''; } catch(e) { giornaleSeen.value = ''; }
       if (giornaleSel.value >= giornaleEds.value.length) giornaleSel.value = 0;
       if (!currentGroup.value.firebaseUrl) return;
@@ -17089,11 +17099,9 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
         const token = await getValidToken() || '';
         const r = await fetch(`${getFirebaseBase()}/aiCards/giornale/${_aiCardGroupKey()}.json${token ? '?auth=' + token : ''}`, { cache: 'no-store' });
         if (!r.ok || currentGroup.value?.id !== gid) return;
-        const _prevTop = giornaleEds.value[0]?.key || '';
         giornaleEds.value = _gzFromRemote(await r.json());
         _gzSave();
-        // v1.943: edizione nuova arrivata da Firebase dopo l'avvio → ricostruisco il carosello (prima la card arrivava solo al riavvio)
-        if ((giornaleEds.value[0]?.key || '') !== _prevTop && currentView.value === 'home' && typeof _heroLaunch === 'function') { try { _heroLaunch(); } catch(e) {} }
+        _gzHeroRefresh();
         if (giornaleSel.value >= giornaleEds.value.length) giornaleSel.value = 0;
       } catch(e) { _aiLog('Giornale', '⚠️ Lettura: ' + e.message, false); }
     };
@@ -17142,6 +17150,34 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       };
     };
 
+    // v1.944: Traguardi sbloccati IN QUESTA partita. Calcolo deterministico, non dalla data di sblocco del registro
+    // (dipende da quale dispositivo l'ha registrato e si azzera con «Ricalcola»): per ogni giocatore della partita confronto
+    // gli achievement con le partite fino a quella precedente e fino a questa (_computeSubsetStats). Quelli di carriera e del
+    // mese (Hall of Fame) non dipendono dalla singola partita: per loro uso il registro (sbloccati dal giorno della partita).
+    const _gzAchievementsFor = (m) => {
+      try {
+        const all = (groupMatches.value || []).filter(x => x?.data && x.risultato);
+        const before = all.filter(x => x.data < m.data);
+        const upto = [...before, ...all.filter(x => x.data === m.data)];
+        const players = groupPlayers.value || [];
+        const out = [];
+        const _special = (a) => a.scope === 'carriera' || /hofCountsFor|_getCareer/.test(String(a.check));
+        for (const st of (m.statisticheGiocatori || [])) {
+          const p = players.find(x => String(x.uid) === String(st.playerId) || String(x.id) === String(st.playerId));
+          if (!p) continue;
+          const pid = p.uid || String(p.id);
+          const pB = _computeSubsetStats(p, before), pA = _computeSubsetStats(p, upto);
+          const reg = achievementsUnlocked.value?.[pid] || {};
+          for (const a of ACHIEVEMENTS_CATALOG) {
+            let nuovo = false;
+            if (_special(a)) nuovo = !!reg[a.id] && String(reg[a.id].data || '') >= String(m.data);
+            else { let A = false, Bf = false; try { A = !!a.check(pA, upto); } catch(e) {} try { Bf = !!a.check(pB, before); } catch(e) {} nuovo = A && !Bf; }
+            if (nuovo) out.push({ n: _gzName(p) || '?', e: a.emoji || '🏅', l: a.label || a.id });
+          }
+        }
+        return out.slice(0, 12);
+      } catch(e) { return []; }
+    };
     const _gzBuildSnap = (r, parts) => {
       const m = r.m, players = groupPlayers.value || [];
       const byId = {}; players.forEach(p => { byId[String(p.id)] = p; if (p.uid) byId[String(p.uid)] = p; });
@@ -17165,7 +17201,7 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
         photo: m.fotoPartita ? { k: 'm', id: m.id } : { k: 's', i: parseInt(r.key, 10) % GZ_STOCK.length },
         teamA: mkTeam(m.squadraA, m.nomeSquadraA, rs.goalA, gk.A, 'Squadra A'),
         teamB: mkTeam(m.squadraB, m.nomeSquadraB, rs.goalB, gk.B, 'Squadra B'),
-        tt: parts.tt, prono: parts.prono, mosca: parts.mosca, hof: parts.hof, pod: _gzPodium(),
+        tt: parts.tt, prono: parts.prono, mosca: parts.mosca, hof: parts.hof, pod: _gzPodium(), achv: _gzAchievementsFor(m),
       };
     };
 
@@ -17236,7 +17272,7 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
         if (++_gzTries > 12) return;
         const done = await _giornaleCheck(false).catch(() => false);
         if (!done) { _gzTimer = setTimeout(tick, 3 * 60000); }
-        else if (currentView.value === 'home' && typeof _heroLaunch === 'function' && giornaleHasNew.value) { try { _heroLaunch(); } catch(e) {} }
+        else _gzHeroRefresh(); // v1.944
       };
       _gzTimer = setTimeout(tick, 45000);
     };
@@ -17333,6 +17369,9 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
         }
         B.push({ id: 'dal', html: `<div class="gz-sec"><h2>${T('Dal campo')} <i>${T("notizie dell'AI")}</i></h2><div class="gz-news">${c}</div></div>` });
       }
+      if (s.achv?.length) B.push({ id: 'ach', html: `<div class="gz-sec"><h2>🏅 ${T('Traguardi della settimana')} <i>${T('sbloccati in questa partita')}</i></h2><div class="gz-ach">` +
+        Object.entries(s.achv.reduce((g, x) => { (g[x.n] = g[x.n] || []).push(x); return g; }, {}))
+          .map(([n, L]) => `<div><b>${E(n)}</b> ${L.map(x => `<span>${E(x.e)} ${E(T(x.l))}</span>`).join(' · ')}</div>`).join('') + `</div></div>` }); // v1.944
       const pd = s.pod || {};
       const col = (title, go, arr) => `<div class="gz-pc" data-go="${go}"><h4>${T(title)}</h4>${(arr || []).map((r, i) => `<div><span>${i + 1} ${E(r.n)}</span><span>${E(r.v)}</span></div>`).join('') || '<div><span>–</span></div>'}</div>`;
       B.push({ id: 'pod', html: `<div class="gz-sec"><h2>${T('Il podio · top 5')} <i class="gz-app">${T('tocca per le classifiche complete ›')}</i></h2><div class="gz-pod">${col('Overall', 'overall', pd.overall)}${col('Punti', 'classifica', pd.punti)}${col('Media punti', 'mediapunti', pd.media)}${col('Gol', 'goal', pd.gol)}</div></div>` });
@@ -17424,13 +17463,28 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       const dot = sub.search(/[.!?](\s|$)/); if (dot > 20) sub = sub.slice(0, dot + 1);
       if (sub.length > 120) sub = sub.slice(0, 117).trim() + '…';
       const mvp = [...(a.righe || []), ...(b.righe || [])].find(r => r.mvp);
-      const rub = [sn.tt?.cards?.length ? t('Trash Talk') : '', sn.prono?.titolo ? t('Pronostico') : '', sn.mosca?.servizi?.length ? t('Cronaca') : ''].filter(Boolean);
+      const rub = [sn.tt?.cards?.length ? t('Trash Talk') : '', sn.prono?.titolo ? t('Pronostico') : '', sn.mosca?.servizi?.length ? t('Cronaca') : '', sn.achv?.length ? '🏅 ' + t('Traguardi') : ''].filter(Boolean);
       return { type: 'giornaleCard', dur: 9000, icon: '📰', n: e.n || '', key: e.key || '',
         dateLabel: _gzDateLabel(e.publishedAt, { weekday: 'long', day: 'numeric', month: 'long' }),
         head, sub: sn.titolo ? sub : '', score: `${a.goal ?? ''}-${b.goal ?? ''}`, mvp: mvp?.nome || '', rub,
         titolo: t('È uscito il Giornale! 📰'), testo: head, bg: '#f4efe2', dest: 'giornale', pinAt: giornaleHasNew.value ? 0 : 2 };
     };
     // Foto a punti della prima pagina (stessa foto dell'edizione, stile carta)
+    // v1.944: mette (o aggiorna) la card del Giornale nel carosello GIÀ costruito. _heroLaunch() parte una volta sola
+    // (_heroLaunched) e le edizioni si caricano dopo il primo avvio del carosello: per questo nella v1.943 la card non compariva.
+    const _gzHeroRefresh = () => {
+      try {
+        const cards = _heroCards.value || [];
+        if (!cards.length) return; // carosello non ancora costruito: ci pensa _mixManualCard quando parte
+        const rest = cards.filter(c => c?.type !== 'giornaleCard');
+        if (giornaleEds.value[0]) {
+          const card = _buildGiornaleCard();
+          const off = rest[0]?.type === 'welcome' ? 1 : 0;
+          rest.splice(Math.min(off + card.pinAt, rest.length), 0, card);
+        }
+        _heroCards.value = rest;
+      } catch(e) { console.warn('[Giornale] card carosello:', e.message); }
+    };
     let _gzCardTok = 0;
     watch(() => giornaleEds.value[0]?.key, async (k) => {
       const tok = ++_gzCardTok; if (!k) { giornaleCardPhoto.value = ''; return; }
@@ -23349,7 +23403,7 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
         const _ml=[10,25,50,75,100];const _nm=_ml.find(n=>n>matches.length&&n-matches.length<=5);
         if(_nm) items.push({emoji:'🏆',text:`Solo ${_nm-matches.length} partite alla numero ${_nm}! Un traguardo storico per il gruppo.`});
         if(matches.length>=4){const _fm=[...matches].sort((a,b)=>a.data.localeCompare(b.data))[0];if(_fm?.data){const _ms=Math.floor((Date.now()-new Date(_fm.data))/2592000000);if(_ms>0)items.push({emoji:'🎂',text:`${_ms} ${_ms===1?'mese':'mesi'} insieme! Da ${_fm.data.split('-').reverse().join('/')} ad oggi: ${matches.length} partite.`});}}
-        if(players.length>5){const last3ids=[...matches].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3).map(m=>m.id);const absent=players.filter(p=>!last3ids.some(mid=>{const m=matches.find(x=>x.id===mid);return(m?.squadraA||[]).map(String).includes(String(p.uid))||(m?.squadraB||[]).map(String).includes(String(p.uid));}));if(absent.length>0){const pick=absent[Math.floor(Date.now()/3600000)%absent.length];items.push({uid:pick.uid,foto:pick.foto,emoji:'🎪',text:`${pick.soprannome||pick.nome} manca da almeno 3 partite. Tutto bene? Il gruppo ha bisogno di te!`,isAssenza:true,nomeAssente:pick.soprannome||pick.nome});}}
+        if(players.length>5){const last3ids=[...matches].sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3).map(m=>m.id);const absent=players.filter(p=>!p.mercenario&&!last3ids.some(mid=>{const m=matches.find(x=>x.id===mid);return(m?.squadraA||[]).map(String).includes(String(p.uid))||(m?.squadraB||[]).map(String).includes(String(p.uid));}));if(absent.length>0){const pick=absent[Math.floor(Date.now()/3600000)%absent.length];items.push({uid:pick.uid,foto:pick.foto,emoji:'🎪',text:`${pick.soprannome||pick.nome} manca da almeno 3 partite. Tutto bene? Il gruppo ha bisogno di te!`,isAssenza:true,nomeAssente:pick.soprannome||pick.nome});}}
       }
 
       // ── 40 FRASI SIMPATICHE (interleave ogni 4 items) ──
