@@ -1,3 +1,14 @@
+## App v1.945 — 2026-12-17 — Foto da Modifica Partita, Trash Talk non cancellato a vuoto, chiave AI senza messaggi a raffica
+
+- **Foto in Modifica Partita**: blocco «📸 Foto partita» (Carica/Cambia, Rimuovi, anteprima) nel modal di modifica; `handleEditMatchPhoto` con la stessa riduzione dell'inserimento (`_readMatchPhoto`, 800 px JPEG 80%); `saveEditMatch` salva `fotoPartita` (lista esplicita dei campi).
+- **Giornale**: `_gzPhotoFor` usa la foto della partita dell'edizione (`_gzMatchOf`, per data) anche se è stata aggiunta dopo la pubblicazione; la foto della pagina e della card in Home si aggiornano da sole.
+- **Trash Talk**: `saveEditMatch` lo invalida solo se cambiano risultato, squadre, statistiche (gol, assist, autogol, voto, Uomo Partita, rigori) o sostituzioni (`_gameSig`). Prima ogni salvataggio lo cancellava, anche per una foto o una nota.
+- **Chiave AI**: il campo usa `saveApiKeyQuiet` (salva in silenzio, un solo «✅ Chiave salvata» 1 s dopo l'ultima modifica) invece di `saveSettings` a ogni carattere.
+- `critical: false`: tutti i dispositivi attivi risultano già alla v1.944.
+- Manuale (in-app e `.md`) e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.944 — 2026-12-12 — Card del Giornale visibile, rubrica Traguardi, «Chi l'ha visto?» senza Mercenari (critical)
 
 - **Bug card Giornale (v1.943)**: `_heroLaunch()` parte una sola volta (`_heroLaunched`) e le edizioni si caricano dopo, quindi la card non entrava mai nel carosello già costruito (e il «ricostruisci» della v1.943 non faceva nulla). Nuova `_gzHeroRefresh()`: inserisce/aggiorna la card direttamente in `_heroCards` (1ª se non letta, 3ª dopo), chiamata quando le edizioni arrivano (locale e Firebase) e dopo la pubblicazione.

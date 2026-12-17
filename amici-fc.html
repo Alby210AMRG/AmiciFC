@@ -6471,6 +6471,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>📰 <strong>{{ t("Giornale dello Sportivo") }}</strong>{{ t(": nella barra in basso, esce una volta a settimana il giorno dopo la partita (dalle 6:00, al più tardi sabato alle 12:00). Raccoglie articolo, pagelle, Cronaca, Trash Talk, Pronostico, podio e Hall of Fame. Restano le ultime 3 edizioni e si esporta in PDF.") }}</div>
             <div>🗞️ {{ t("Quando esce un'edizione nuova, sotto «Giornale» nella barra compare la data e nella Home c'è la sua prima pagina (fascia «Edizione straordinaria» finché non la leggi): toccala per aprirla. La card resta fino all'edizione successiva.") }}</div>
             <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
+            <div>📸 {{ t("La foto della partita si può aggiungere anche dopo, da Partite → Modifica: il Giornale la usa da solo, senza ripubblicare.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
             <div>📰 <strong>{{ t("Articolo della partita") }}</strong>{{ t(": ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.") }}</div>
             <div>🔮 <strong>{{ t("Risultato più probabile") }}</strong>{{ t(": calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.") }}</div>
@@ -6958,7 +6959,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           </label>
           <div style="display:flex;gap:8px">
             <input class="input-field" :type="showApiKey?'text':'password'"
-              v-model="settings.apiKey" @input="saveSettings"
+              v-model="settings.apiKey" @input="saveApiKeyQuiet"
               :placeholder="settings.aiProvider==='gemini'?'AIzaSy...':settings.aiProvider==='groq'?'gsk_...':settings.aiProvider==='openrouter'?'sk-or-...':'sk-proj-...'"
               style="flex:1">
             <button class="btn btn-ghost btn-sm" @click="showApiKey=!showApiKey" style="flex-shrink:0">
@@ -8539,6 +8540,17 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       </div>
 
       <div style="margin-bottom:12px">
+        <label class="input-label">{{ t("📸 Foto partita (opzionale — apparirà nel giornale)") }}</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+            {{ editingMatch.fotoPartita ? t("🔄 Cambia foto") : t("📷 Carica foto") }}
+            <input type="file" accept="image/*" style="display:none" @change="handleEditMatchPhoto">
+          </label>
+          <button v-if="editingMatch.fotoPartita" class="btn btn-ghost btn-sm" @click="editingMatch.fotoPartita=''">{{ t("✕ Rimuovi") }}</button>
+        </div>
+        <img v-if="editingMatch.fotoPartita" :src="editingMatch.fotoPartita" style="margin-top:8px;width:100%;max-height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">
+      </div>
+      <div style="margin-bottom:12px">
         <label class="input-label">{{ t("📝 Note partita") }}</label>
         <textarea class="input-field" v-model="editingMatch.notePartita" rows="2" style="resize:none"></textarea>
       </div>
@@ -9995,7 +10007,12 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.944',date:'2026-12-12',items:[
+    const changelogEntries = [{version:'v1.945',date:'2026-12-17',items:[
+      '📸 Modifica Partita: ora si può aggiungere, cambiare o togliere la foto della partita',
+      '📰 Giornale: usa da solo la foto aggiunta dopo la pubblicazione',
+      '🔥 Modificare solo foto o note non cancella più il Trash Talk della partita',
+      '🔑 Impostazioni AI: niente più «Impostazioni salvate» a ogni carattere della chiave'
+    ]},{version:'v1.944',date:'2026-12-12',items:[
       '🗞️ Giornale: la card «prima pagina» ora compare davvero nella Home',
       '🏅 Giornale: nuova rubrica «Traguardi della settimana» con gli achievement sbloccati nella partita',
       '🕵️ «Chi l\'ha visto?» non considera più i Mercenari'
@@ -10595,7 +10612,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.944');
+    const appVersion = ref('1.945');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -17304,17 +17321,23 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       img.onerror = () => resolve('');
       img.src = src;
     });
+    const _gzMatchOf = (ed) => {
+      const k = String(ed?.key || ''); if (!k) return null;
+      return (groupMatches.value || []).find(x => String(x.data || '').replace(/-/g, '') === k && x.risultato) || null;
+    };
     const _gzPhotoFor = async (ed, mode) => {
       const s = ed?.snap; if (!s) return '';
       let src = '';
       if (s.photo?.k === 'm') { const m = (groupMatches.value || []).find(x => String(x.id) === String(s.photo.id)); src = m?.fotoPartita || ''; }
+      // v1.945: foto aggiunta alla partita DOPO la pubblicazione (da Modifica Partita) → la usa senza ripubblicare
+      if (!src) { const m2 = _gzMatchOf(ed); src = m2?.fotoPartita || ''; }
       if (!src) src = GZ_STOCK[(s.photo?.i ?? parseInt(ed.key, 10)) % GZ_STOCK.length] || GZ_STOCK[0];
       if (mode === 'pdf') return _gzHalftone(src, '#fffdf6', '#1d1a14', false);
       const dark = !!settings.value.darkTheme;
       return _gzHalftone(src, dark ? '#1c1d21' : '#f6f1e4', dark ? '#ece6d6' : '#1d1a14', dark);
     };
     let _gzPhotoTok = 0;
-    watch([() => giornaleCur.value?.key, () => settings.value.darkTheme, currentView], async () => {
+    watch([() => giornaleCur.value?.key, () => settings.value.darkTheme, currentView, () => (_gzMatchOf(giornaleCur.value)?.fotoPartita || '').length], async () => {
       if (currentView.value !== 'giornale' || !giornaleCur.value) return;
       const tok = ++_gzPhotoTok; const url = await _gzPhotoFor(giornaleCur.value, 'app');
       if (tok === _gzPhotoTok) giornalePhoto.value = url;
@@ -17486,7 +17509,7 @@ JSON ONLY: {"titolo":"...","servizi":[{"n":1,"scoop":"...","testo":"..."}],"pron
       } catch(e) { console.warn('[Giornale] card carosello:', e.message); }
     };
     let _gzCardTok = 0;
-    watch(() => giornaleEds.value[0]?.key, async (k) => {
+    watch([() => giornaleEds.value[0]?.key, () => (_gzMatchOf(giornaleEds.value[0])?.fotoPartita || '').length], async ([k]) => {
       const tok = ++_gzCardTok; if (!k) { giornaleCardPhoto.value = ''; return; }
       try { const url = await _gzPhotoFor(giornaleEds.value[0], 'pdf'); if (tok === _gzCardTok) giornaleCardPhoto.value = url; } catch(e) {}
     }, { immediate: true });
@@ -18674,6 +18697,17 @@ Restituisci solo il testo, nessuna spiegazione.`;
           return { ...s, punti: _punti };
         });
       }
+      // v1.945: il Trash Talk si invalida solo se cambiano i dati di gioco (risultato, squadre, statistiche,
+      // sostituzioni). Prima ogni salvataggio lo cancellava, anche solo per aggiungere una foto o una nota.
+      const _gameSig = (x) => JSON.stringify({
+        r: [x?.risultato?.goalA || 0, x?.risultato?.goalB || 0],
+        a: (x?.squadraA || []).map(String).sort(), b: (x?.squadraB || []).map(String).sort(),
+        s: (x?.statisticheGiocatori || []).map(st => [String(st.playerId), st.goal || 0, st.assist || 0, st.autogol || 0, st.voto || 0, !!st.uomoPartita,
+             st.rigoriParati || 0, st.rigoriSbagliati || 0, st.rigoriSegnati || 0]).sort((p, q) => p[0] < q[0] ? -1 : 1),
+        so: (x?.sostituzioni || []).map(z => [String(z.infortunatoUid || z.infortunato || ''), String(z.sostitutoUid || z.sostituto || '')]).sort()
+      });
+      const _origMatch = (groupMatches.value || []).find(x => x.id === m.id);
+      const _gameChanged = !_origMatch || _gameSig(_origMatch) !== _gameSig(m);
       try {
         const _fbUser = JSON.parse(localStorage.getItem('amicifc_fb_user') || 'null');
         const _modEmail = _fbUser?.email || fbLoginEmail.value || 'Utente locale';
@@ -18705,6 +18739,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
           titoloGiornale:         m.titoloGiornale,
           commentoAI:             m.commentoAI,
           noteAI:                 m.noteAI || '',
+          fotoPartita:            m.fotoPartita || '', // v1.945: foto aggiungibile/sostituibile da Modifica Partita
           uomoPartita:            m.uomoPartita ?? null,
           mvp:                    m.uomoPartita ? null : (m.mvp ?? null),
           // Invalida i PNG già salvati: restano "fotografie" del momento in cui sono stati generati,
@@ -18728,7 +18763,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
         // correzione (risultato/squadre), quindi va rigenerato al prossimo controllo con i dati
         // giusti. Cancella solo la chiave di questa data specifica su Firebase (mai l'intero nodo),
         // il flag locale e la cache — best-effort, non blocca il salvataggio se fallisce.
-        try {
+        if (_gameChanged) try {
           const _ttDateKey = (m.data || '').replace(/-/g, '');
           if (_ttDateKey && currentGroup.value?.firebaseUrl) {
             const _tokTT = await getValidToken();
@@ -23624,8 +23659,8 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       }
     };
 
-    const handleMatchPhoto = (e) => {
-      const file = e.target.files?.[0];
+    // Foto partita ridotta a 800 px, JPEG 80% (condivisa da inserimento e, dalla v1.945, Modifica Partita)
+    const _readMatchPhoto = (file, done) => {
       if (!file) return;
       const _mpr = new FileReader();
       _mpr.onload = ev => {
@@ -23635,9 +23670,14 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
           const _mc=document.createElement('canvas');
           _mc.width=Math.round(_mi.width*_sc); _mc.height=Math.round(_mi.height*_sc);
           _mc.getContext('2d').drawImage(_mi,0,0,_mc.width,_mc.height);
-          matchPhoto.value=_mc.toDataURL('image/jpeg',0.80);
+          done(_mc.toDataURL('image/jpeg',0.80));
         }; _mi.src=ev.target.result;
       }; _mpr.readAsDataURL(file);
+    };
+    const handleMatchPhoto = (e) => { _readMatchPhoto(e.target.files?.[0], url => { matchPhoto.value = url; }); };
+    const handleEditMatchPhoto = (e) => {
+      _readMatchPhoto(e.target.files?.[0], url => { if (editingMatch.value) editingMatch.value.fotoPartita = url; });
+      try { e.target.value = ''; } catch(_) {}
     };
 
     const shareHistoryMatchPNG = async (m) => {
@@ -24466,6 +24506,16 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       settings.value[_field] = settings.value.apiKey;
       localStorage.setItem('amicifc_settings', JSON.stringify(settings.value));
       toast('✅ Impostazioni salvate!');
+    };
+    // v1.945: il campo della chiave AI salva a ogni tasto IN SILENZIO; un solo messaggio 1 s dopo che si smette di scrivere
+    // (prima: «Impostazioni salvate!» a ogni carattere digitato o cancellato).
+    let _apiKeyToastT = null;
+    const saveApiKeyQuiet = () => {
+      const _pk = {'gemini':'apiKeyGemini','chatgpt':'apiKeyChatgpt','groq':'apiKeyGroq','openrouter':'apiKeyOpenrouter'};
+      settings.value[_pk[settings.value.aiProvider] || 'apiKeyGemini'] = settings.value.apiKey;
+      localStorage.setItem('amicifc_settings', JSON.stringify(settings.value));
+      clearTimeout(_apiKeyToastT);
+      _apiKeyToastT = setTimeout(() => toast('✅ Chiave salvata'), 1000);
     };
 
     const toggleTheme = () => {
@@ -27927,8 +27977,8 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       generateTeamsRandom, generateTeamsAI, generateCommentAI,
       generatePNG, downloadPNG, viewMatchPNG,
       saveMatch, deleteMatch, viewMatch, getStatForMatch,
-      matchNotes, matchPhoto, handleMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
-      saveSettings, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, playWhistleSound, buildMatchResultText, trimToSentence: _trimToSentence,
+      matchNotes, matchPhoto, handleMatchPhoto, handleEditMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
+      saveSettings, saveApiKeyQuiet, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, playWhistleSound, buildMatchResultText, trimToSentence: _trimToSentence,
       syncLoading, syncStatus, lastSyncDate, lastSyncTime, lastCheckTime, localSyncVersion, localSyncTs, checkSyncNeeded, syncToCloud, syncFromCloud, smartRefresh, manualRefresh, restoreFromCloudTotal, syncAdminWrite, recomputeStats, repairPlayerUids, showForceSyncOverlay, forceSyncDone, forceRecomputeAchievements,
       restoreStatus, restoreFromBackup, forceRecomputeStats, expandedGroupId, archiveWizard, archiveStepData, openArchiveWizard, archiveSelectAll, archiveTogglePlayer, archiveStep1Next, archiveStep2Next, archiveStep3Next, archiveDownloadSafetyBackup, archiveDownloadZipGiornale, doArchiveStagione, groupFirstMatch, deleteGroupConfirmText, deleteGroupTarget, confirmDeleteGroup, doDeleteGroup,
       newsIndex, newsItems, currentNews, nextNews, prevNews,
