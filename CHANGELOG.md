@@ -1,3 +1,12 @@
+## App v1.946 — 2026-12-18 — Foto della partita nel dettaglio
+
+- Dettaglio partita: la foto (`fotoPartita`) compare intera (`object-fit: contain`, max 260 px) sotto risultato e badge; toccandola `openMatchPhoto` la apre nel modal immagine già esistente (Condividi / Scarica). Prima la foto non era mostrata da nessuna parte nel dettaglio.
+- Anteprime in inserimento partita e Modifica Partita: intere invece che ritagliate (`contain`, max 220 px; prima `cover` alto 140 px, sembrava tagliata).
+- `sharePNG` usa il tipo reale dell'immagine (anche JPEG) invece di forzare `image/png`.
+- Manuale `.md` aggiornato (in-app: nessuna voce nuova, la riga della v1.945 copre già la foto).
+
+---
+
 ## App v1.945 — 2026-12-17 — Foto da Modifica Partita, Trash Talk non cancellato a vuoto, chiave AI senza messaggi a raffica
 
 - **Foto in Modifica Partita**: blocco «📸 Foto partita» (Carica/Cambia, Rimuovi, anteprima) nel modal di modifica; `handleEditMatchPhoto` con la stessa riduzione dell'inserimento (`_readMatchPhoto`, 800 px JPEG 80%); `saveEditMatch` salva `fotoPartita` (lista esplicita dei campi).

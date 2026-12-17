@@ -4962,7 +4962,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               <span v-if="matchPhoto" style="font-size:0.75rem;color:var(--lime)">{{ t("✅ Foto caricata") }}</span>
               <button v-if="matchPhoto" class="btn btn-ghost btn-sm" @click="matchPhoto=''">{{ t("✕ Rimuovi") }}</button>
             </div>
-            <img v-if="matchPhoto" :src="matchPhoto" style="margin-top:8px;width:100%;max-height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">
+            <img v-if="matchPhoto" :src="matchPhoto" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
           </div>
           <!-- Titolo articolo -->
           <div class="input-group">
@@ -5010,7 +5010,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               <span v-if="matchPhoto" style="font-size:0.75rem;color:var(--lime)">{{ t("✅ Foto caricata") }}</span>
               <button v-if="matchPhoto" class="btn btn-ghost btn-sm" @click="matchPhoto=''">{{ t("✕ Rimuovi") }}</button>
             </div>
-            <img v-if="matchPhoto" :src="matchPhoto" style="margin-top:8px;width:100%;max-height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">
+            <img v-if="matchPhoto" :src="matchPhoto" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
           </div>
           <!-- Titolo articolo -->
           <div class="input-group">
@@ -8253,6 +8253,10 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
         </span>
       </div>
 
+      <!-- v1.946: foto della partita, intera; toccandola si apre grande (condividi/scarica) -->
+      <img v-if="detailMatch.fotoPartita" :src="detailMatch.fotoPartita" @click="openMatchPhoto(detailMatch)" alt=""
+        style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border);margin:4px 0 12px;cursor:zoom-in">
+
       <!-- Sostituzioni per infortunio (Modalità Sostituzioni, Consegna C — 6/8/2026) -->
       <div v-if="detailMatch.sostituzioni && detailMatch.sostituzioni.length" style="background:rgba(255,140,0,0.08);border:1px solid rgba(255,140,0,0.25);border-radius:10px;padding:10px 12px;margin-bottom:12px">
         <div style="font-size:0.68rem;font-weight:700;color:#FF8C00;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">{{ t("🩹 Sostituzioni per infortunio") }}</div>
@@ -8548,7 +8552,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           </label>
           <button v-if="editingMatch.fotoPartita" class="btn btn-ghost btn-sm" @click="editingMatch.fotoPartita=''">{{ t("✕ Rimuovi") }}</button>
         </div>
-        <img v-if="editingMatch.fotoPartita" :src="editingMatch.fotoPartita" style="margin-top:8px;width:100%;max-height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">
+        <img v-if="editingMatch.fotoPartita" :src="editingMatch.fotoPartita" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
       </div>
       <div style="margin-bottom:12px">
         <label class="input-label">{{ t("📝 Note partita") }}</label>
@@ -10007,7 +10011,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.945',date:'2026-12-17',items:[
+    const changelogEntries = [{version:'v1.946',date:'2026-12-18',items:[
+      '📸 La foto della partita si vede nel dettaglio partita: toccala per aprirla grande, condividerla o scaricarla',
+      'Anteprime della foto intere, senza ritagli'
+    ]},{version:'v1.945',date:'2026-12-17',items:[
       '📸 Modifica Partita: ora si può aggiungere, cambiare o togliere la foto della partita',
       '📰 Giornale: usa da solo la foto aggiunta dopo la pubblicazione',
       '🔥 Modificare solo foto o note non cancella più il Trash Talk della partita',
@@ -10612,7 +10619,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.945');
+    const appVersion = ref('1.946');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -23248,7 +23255,7 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       if (!dataUrl) return;
       try {
         const blob = await (await fetch(dataUrl)).blob();
-        const file = new File([blob], filename||'amicifc.png', {type:'image/png'});
+        const file = new File([blob], filename||'amicifc.png', {type: blob.type || 'image/png'}); // v1.946: anche JPEG (foto partita)
         if (navigator.share && navigator.canShare?.({files:[file]})) {
           await navigator.share({ files:[file], text: text||'' });
         } else if (navigator.share) {
@@ -23675,6 +23682,13 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       }; _mpr.readAsDataURL(file);
     };
     const handleMatchPhoto = (e) => { _readMatchPhoto(e.target.files?.[0], url => { matchPhoto.value = url; }); };
+    const openMatchPhoto = (m) => {
+      if (!m?.fotoPartita) return;
+      previewPNGUrl.value = m.fotoPartita;
+      previewPNGName.value = `amicifc-foto-${m.data || 'partita'}.jpg`;
+      previewPNGText.value = '';
+      showPNGPreview.value = true;
+    };
     const handleEditMatchPhoto = (e) => {
       _readMatchPhoto(e.target.files?.[0], url => { if (editingMatch.value) editingMatch.value.fotoPartita = url; });
       try { e.target.value = ''; } catch(_) {}
@@ -27977,7 +27991,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       generateTeamsRandom, generateTeamsAI, generateCommentAI,
       generatePNG, downloadPNG, viewMatchPNG,
       saveMatch, deleteMatch, viewMatch, getStatForMatch,
-      matchNotes, matchPhoto, handleMatchPhoto, handleEditMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
+      matchNotes, matchPhoto, handleMatchPhoto, handleEditMatchPhoto, openMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
       saveSettings, saveApiKeyQuiet, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, playWhistleSound, buildMatchResultText, trimToSentence: _trimToSentence,
       syncLoading, syncStatus, lastSyncDate, lastSyncTime, lastCheckTime, localSyncVersion, localSyncTs, checkSyncNeeded, syncToCloud, syncFromCloud, smartRefresh, manualRefresh, restoreFromCloudTotal, syncAdminWrite, recomputeStats, repairPlayerUids, showForceSyncOverlay, forceSyncDone, forceRecomputeAchievements,
       restoreStatus, restoreFromBackup, forceRecomputeStats, expandedGroupId, archiveWizard, archiveStepData, openArchiveWizard, archiveSelectAll, archiveTogglePlayer, archiveStep1Next, archiveStep2Next, archiveStep3Next, archiveDownloadSafetyBackup, archiveDownloadZipGiornale, doArchiveStagione, groupFirstMatch, deleteGroupConfirmText, deleteGroupTarget, confirmDeleteGroup, doDeleteGroup,
