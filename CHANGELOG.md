@@ -1,3 +1,13 @@
+## App v1.951 — 2026-12-18 — Rifiniture carta, tab e foto del Giornale (segnalate da Alby con screenshot)
+
+- **Tab scheda giocatore**: ordine Statistiche · Storico · Carta · Achievement; icona sopra e testo sotto, mai a capo (prima «Achievement» andava su due righe e le tab erano disallineate).
+- **«📤 Condividi Card Giocatore»** (la PNG giocatore di sempre) solo nella tab Statistiche; nella tab Carta resta solo «Condividi la carta».
+- **Carta olografica**: fondo scuro metallico, strato `.pc-foil` con bande arcobaleno e righine diagonali che scorrono, Overall e nome con testo arcobaleno animato; la foto sta sopra i riflessi (non più colorata). Nell'immagine condivisa (html2canvas non gestisce fusioni e testo su gradiente) testo bianco e arcobaleno semplice.
+- **Giornale**: `_gzHalftone` segue le proporzioni della foto (da 16:9 a 4:5) invece di tagliare sempre a 3:2; se serve tagliare una foto molto verticale tiene la parte alta (teste). Vale anche per l'«Effetto giornale» della foto partita.
+- Manuale `.md` e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.950 — 2026-12-18 — Carta giocatore olografica
 
 - Scheda giocatore: quarta tab «🃏 Carta» (`detailPlayerTab==='carta'`). `playerCardData(p)`: OVR (`overallScore`), livello `bronzo` < 65 ≤ `argento` < 75 ≤ `oro` < 85 ≤ `holo`, `merc` per i Mercenari; ruolo, numero di maglia (`numeroMaglia`), foto (`_avatarPhotoUrl` / `getSilhouette`), 6 statistiche (assist sostituiti da Uomo Partita/Punti se il gruppo non traccia gli assist).
