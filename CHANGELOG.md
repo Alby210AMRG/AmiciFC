@@ -1,3 +1,13 @@
+## App v1.950 — 2026-12-18 — Carta giocatore olografica
+
+- Scheda giocatore: quarta tab «🃏 Carta» (`detailPlayerTab==='carta'`). `playerCardData(p)`: OVR (`overallScore`), livello `bronzo` < 65 ≤ `argento` < 75 ≤ `oro` < 85 ≤ `holo`, `merc` per i Mercenari; ruolo, numero di maglia (`numeroMaglia`), foto (`_avatarPhotoUrl` / `getSilhouette`), 6 statistiche (assist sostituiti da Uomo Partita/Punti se il gruppo non traccia gli assist).
+- Riflesso: `cardTilt`/`cardTiltReset` aggiornano variabili CSS sull'elemento (nessuna scrittura reattiva); inclinazione col telefono via `deviceorientation` (Android subito, iPhone con pulsante che chiede il permesso).
+- «Condividi la carta» (`sharePlayerCard`): html2canvas su un clone fuori schermo, senza riflesso (html2canvas non gestisce i metodi di fusione) e con la silhouette SVG convertita in PNG (Regola 36); apre il modal immagine (Condividi/Scarica).
+- Verificata in Chrome con 5 giocatori (bronzo, argento, olografica, Mercenario) e condivisione.
+- Manuale (in-app e `.md`) e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.949 — 2026-12-18 — Foto partita: effetto giornale e «solo nel Giornale»
 
 - Nuovi campi partita `fotoStile` (`'originale'` | `'giornale'`) e `fotoSoloGiornale` (bool), impostabili in inserimento (`matchPhotoStile`, `matchPhotoSoloGiornale`) e in Modifica Partita (`saveEditMatch` li salva nella lista esplicita); viaggiano con la partita nel sync.
