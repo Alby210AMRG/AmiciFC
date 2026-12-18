@@ -1470,6 +1470,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 }
 .formation-card:hover { border-color: var(--lime); }
 
+.ph-solo { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text2); }
 .fp-toggle { display: flex; gap: 4px; background: var(--bg3); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
 .fp-toggle button { flex: 1; border: none; background: transparent; color: var(--text2); font: 700 0.72rem var(--font-body); padding: 6px; border-radius: 8px; cursor: pointer; }
 .fp-toggle button.on { background: var(--lime); color: #14210a; }
@@ -5013,7 +5014,14 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               <span v-if="matchPhoto" style="font-size:0.75rem;color:var(--lime)">{{ t("✅ Foto caricata") }}</span>
               <button v-if="matchPhoto" class="btn btn-ghost btn-sm" @click="matchPhoto=''">{{ t("✕ Rimuovi") }}</button>
             </div>
-            <img v-if="matchPhoto" :src="matchPhoto" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+            <div v-if="matchPhoto" class="ph-opts">
+              <div class="fp-toggle" style="margin:8px 0 6px">
+                <button :class="{on: matchPhotoStile!=='giornale'}" @click="matchPhotoStile='originale'">{{ t("Originale") }}</button>
+                <button :class="{on: matchPhotoStile==='giornale'}" @click="matchPhotoStile='giornale'">{{ t("Effetto giornale") }}</button>
+              </div>
+              <label class="ph-solo"><input type="checkbox" v-model="matchPhotoSoloGiornale"> {{ t("Mostra solo nel Giornale (non nel dettaglio partita)") }}</label>
+            </div>
+            <img v-if="matchPhoto" :src="photoDisplay(matchPhoto, matchPhotoStile)" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
           </div>
           <!-- Titolo articolo -->
           <div class="input-group">
@@ -5061,7 +5069,14 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
               <span v-if="matchPhoto" style="font-size:0.75rem;color:var(--lime)">{{ t("✅ Foto caricata") }}</span>
               <button v-if="matchPhoto" class="btn btn-ghost btn-sm" @click="matchPhoto=''">{{ t("✕ Rimuovi") }}</button>
             </div>
-            <img v-if="matchPhoto" :src="matchPhoto" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+            <div v-if="matchPhoto" class="ph-opts">
+              <div class="fp-toggle" style="margin:8px 0 6px">
+                <button :class="{on: matchPhotoStile!=='giornale'}" @click="matchPhotoStile='originale'">{{ t("Originale") }}</button>
+                <button :class="{on: matchPhotoStile==='giornale'}" @click="matchPhotoStile='giornale'">{{ t("Effetto giornale") }}</button>
+              </div>
+              <label class="ph-solo"><input type="checkbox" v-model="matchPhotoSoloGiornale"> {{ t("Mostra solo nel Giornale (non nel dettaglio partita)") }}</label>
+            </div>
+            <img v-if="matchPhoto" :src="photoDisplay(matchPhoto, matchPhotoStile)" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
           </div>
           <!-- Titolo articolo -->
           <div class="input-group">
@@ -6523,6 +6538,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🗞️ {{ t("Quando esce un'edizione nuova, sotto «Giornale» nella barra compare la data e nella Home c'è la sua prima pagina (fascia «Edizione straordinaria» finché non la leggi): toccala per aprirla. La card resta fino all'edizione successiva.") }}</div>
             <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
             <div>📸 {{ t("La foto della partita si può aggiungere anche dopo, da Partite → Modifica: il Giornale la usa da solo, senza ripubblicare.") }}</div>
+            <div>🗞️ {{ t("Per la foto della partita puoi scegliere «Originale» o «Effetto giornale» (bianco e nero a punti, come sul Giornale) e spuntare «Mostra solo nel Giornale» per non farla vedere nel dettaglio partita.") }}</div>
             <div>🏟️ {{ t("Nelle Formazioni, l'interruttore «Elenco | Campo» mostra le squadre schierate sul campo per ruolo (portiere, difesa, centrocampo, attacco), con l'OVR di ognuno, l'OVR medio della squadra e le riserve in panchina.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
             <div>📰 <strong>{{ t("Articolo della partita") }}</strong>{{ t(": ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.") }}</div>
@@ -8306,7 +8322,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       </div>
 
       <!-- v1.946: foto della partita, intera; toccandola si apre grande (condividi/scarica) -->
-      <img v-if="detailMatch.fotoPartita" :src="detailMatch.fotoPartita" @click="openMatchPhoto(detailMatch)" alt=""
+      <img v-if="detailMatch.fotoPartita && !detailMatch.fotoSoloGiornale" :src="photoDisplay(detailMatch.fotoPartita, detailMatch.fotoStile)" @click="openMatchPhoto(detailMatch)" alt=""
         style="display:block;width:100%;max-height:260px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border);margin:4px 0 12px;cursor:zoom-in">
 
       <!-- Sostituzioni per infortunio (Modalità Sostituzioni, Consegna C — 6/8/2026) -->
@@ -8604,7 +8620,14 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           </label>
           <button v-if="editingMatch.fotoPartita" class="btn btn-ghost btn-sm" @click="editingMatch.fotoPartita=''">{{ t("✕ Rimuovi") }}</button>
         </div>
-        <img v-if="editingMatch.fotoPartita" :src="editingMatch.fotoPartita" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
+        <div v-if="editingMatch.fotoPartita" class="ph-opts">
+          <div class="fp-toggle" style="margin:8px 0 6px">
+            <button :class="{on: editingMatch.fotoStile!=='giornale'}" @click="editingMatch.fotoStile='originale'">{{ t("Originale") }}</button>
+            <button :class="{on: editingMatch.fotoStile==='giornale'}" @click="editingMatch.fotoStile='giornale'">{{ t("Effetto giornale") }}</button>
+          </div>
+          <label class="ph-solo"><input type="checkbox" v-model="editingMatch.fotoSoloGiornale"> {{ t("Mostra solo nel Giornale (non nel dettaglio partita)") }}</label>
+        </div>
+        <img v-if="editingMatch.fotoPartita" :src="photoDisplay(editingMatch.fotoPartita, editingMatch.fotoStile)" style="margin-top:8px;width:100%;max-height:220px;object-fit:contain;background:var(--bg3);border-radius:10px;border:1px solid var(--border)">
       </div>
       <div style="margin-bottom:12px">
         <label class="input-label">{{ t("📝 Note partita") }}</label>
@@ -10063,7 +10086,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.948',date:'2026-12-18',items:[
+    const changelogEntries = [{version:'v1.949',date:'2026-12-18',items:[
+      '📸 Foto partita: scegli «Originale» o «Effetto giornale» (bianco e nero a punti), con anteprima',
+      '📰 Nuova opzione «Mostra solo nel Giornale»: la foto non compare nel dettaglio partita',
+      'Una nuova partita non riporta più la foto di quella inserita prima'
+    ]},{version:'v1.948',date:'2026-12-18',items:[
       '🏟️ Vista Campo: gettoni dei giocatori più grandi'
     ]},{version:'v1.947',date:'2026-12-18',items:[
       '🏟️ Formazioni: nuova vista «Campo» con i giocatori schierati per ruolo, OVR di ognuno e OVR medio della squadra'
@@ -10593,6 +10620,8 @@ createApp({
     const matchTeamOpen      = ref({A: true, B: true}); // accordion squadre in newmatch
     const matchNotes         = ref('');
     const matchPhoto         = ref('');
+    const matchPhotoStile    = ref('originale');   // v1.949: 'originale' | 'giornale'
+    const matchPhotoSoloGiornale = ref(false);     // v1.949: foto solo nel Giornale
     const articleTitle       = ref('');
     const selectedForMatch   = ref([]);
     // Riserve per squadra (Modalità Sostituzioni, Consegna A — 6/8/2026): quante riserve dichiarare
@@ -10675,7 +10704,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.948');
+    const appVersion = ref('1.949');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -13276,6 +13305,7 @@ Rispondi SOLO con questo JSON (niente altro testo):
       // clean sheet per quella squadra quella partita); altrimenti il playerId del portiere.
       matchPortiereDichiarato.value = { A: '', B: '' };
       aiComment.value = '';
+      matchPhoto.value = ''; matchPhotoStile.value = 'originale'; matchPhotoSoloGiornale.value = false; // v1.949: non riportare la foto della partita precedente
       generatedPNG.value = '';
       matchStep.value = 1;
       matchTeamOpen.value = {A: true, B: true};
@@ -18579,6 +18609,8 @@ Restituisci solo il testo, nessuna spiegazione.`;
         commentoAI:      aiComment.value,
         titoloGiornale:  articleTitle.value || '',
         fotoPartita:     matchPhoto.value || '',
+        fotoStile:       matchPhoto.value ? (matchPhotoStile.value || 'originale') : 'originale', // v1.949
+        fotoSoloGiornale: !!(matchPhoto.value && matchPhotoSoloGiornale.value),               // v1.949
         notePartita: matchNotes.value,
         mvp:         mvpName,
         uomoPartita: upName,   // nome per compatibilità display
@@ -18854,6 +18886,8 @@ Restituisci solo il testo, nessuna spiegazione.`;
           commentoAI:             m.commentoAI,
           noteAI:                 m.noteAI || '',
           fotoPartita:            m.fotoPartita || '', // v1.945: foto aggiungibile/sostituibile da Modifica Partita
+          fotoStile:              m.fotoPartita ? (m.fotoStile || 'originale') : 'originale', // v1.949
+          fotoSoloGiornale:       !!(m.fotoPartita && m.fotoSoloGiornale),                    // v1.949
           uomoPartita:            m.uomoPartita ?? null,
           mvp:                    m.uomoPartita ? null : (m.mvp ?? null),
           // Invalida i PNG già salvati: restano "fotografie" del momento in cui sono stati generati,
@@ -19011,6 +19045,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
       aiComment.value = m.commentoAI || '';
       articleTitle.value = m.titoloGiornale || m.articleTitle || '';
       matchPhoto.value = m.fotoPartita || '';
+      matchPhotoStile.value = m.fotoStile || 'originale'; matchPhotoSoloGiornale.value = !!m.fotoSoloGiornale;
       matchGoalA.value = m.risultato?.goalA || 0;
       matchGoalB.value = m.risultato?.goalB || 0;
       if (!matchInfo.value) matchInfo.value = {};
@@ -19583,7 +19618,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
           formato: m.formato || '',
           sostituzioni: m.sostituzioni || [],
           pngGiornale: pngGiornaleCompresso,
-          fotoPartita: m.fotoPartita || null // già leggera, nessuna ricompressione
+          fotoPartita: (m.fotoSoloGiornale ? null : m.fotoPartita) || null // già leggera; v1.949: niente foto se «solo nel Giornale»
         });
       }
       return risultato;
@@ -23789,9 +23824,21 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       }; _mpr.readAsDataURL(file);
     };
     const handleMatchPhoto = (e) => { _readMatchPhoto(e.target.files?.[0], url => { matchPhoto.value = url; }); };
+    // v1.949: foto con «Effetto giornale» = stessa resa a punti del Giornale (stile carta). Cache per foto;
+    // il calcolo parte fuori dal render e aggiorna la cache, intanto si mostra l'originale.
+    const _photoFx = reactive({}); const _photoFxBusy = new Set();
+    const _photoKey = (u) => u.length + ':' + u.slice(-48);
+    const photoDisplay = (url, stile) => {
+      if (!url || stile !== 'giornale') return url || '';
+      const k = _photoKey(url);
+      if (_photoFx[k]) return _photoFx[k];
+      if (!_photoFxBusy.has(k)) { _photoFxBusy.add(k); Promise.resolve().then(async () => {
+        try { _photoFx[k] = await _gzHalftone(url, '#fffdf6', '#1d1a14', false); } catch(e) {} finally { _photoFxBusy.delete(k); } }); }
+      return url;
+    };
     const openMatchPhoto = (m) => {
       if (!m?.fotoPartita) return;
-      previewPNGUrl.value = m.fotoPartita;
+      previewPNGUrl.value = photoDisplay(m.fotoPartita, m.fotoStile);
       previewPNGName.value = `amicifc-foto-${m.data || 'partita'}.jpg`;
       previewPNGText.value = '';
       showPNGPreview.value = true;
@@ -28098,7 +28145,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       generateTeamsRandom, generateTeamsAI, generateCommentAI,
       generatePNG, downloadPNG, viewMatchPNG,
       saveMatch, deleteMatch, viewMatch, getStatForMatch,
-      matchNotes, matchPhoto, handleMatchPhoto, handleEditMatchPhoto, openMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
+      matchNotes, matchPhoto, matchPhotoStile, matchPhotoSoloGiornale, photoDisplay, handleMatchPhoto, handleEditMatchPhoto, openMatchPhoto, articleTitle, generateAndShareMatchPNG, shareHistoryMatchPNG,
       saveSettings, saveApiKeyQuiet, toggleTheme, setTheme, toggleFont, toggleSound, ballTap, playBallSound, playWhistleSound, buildMatchResultText, trimToSentence: _trimToSentence,
       syncLoading, syncStatus, lastSyncDate, lastSyncTime, lastCheckTime, localSyncVersion, localSyncTs, checkSyncNeeded, syncToCloud, syncFromCloud, smartRefresh, manualRefresh, restoreFromCloudTotal, syncAdminWrite, recomputeStats, repairPlayerUids, showForceSyncOverlay, forceSyncDone, forceRecomputeAchievements,
       restoreStatus, restoreFromBackup, forceRecomputeStats, expandedGroupId, archiveWizard, archiveStepData, openArchiveWizard, archiveSelectAll, archiveTogglePlayer, archiveStep1Next, archiveStep2Next, archiveStep3Next, archiveDownloadSafetyBackup, archiveDownloadZipGiornale, doArchiveStagione, groupFirstMatch, deleteGroupConfirmText, deleteGroupTarget, confirmDeleteGroup, doDeleteGroup,

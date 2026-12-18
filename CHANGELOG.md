@@ -1,3 +1,13 @@
+## App v1.949 — 2026-12-18 — Foto partita: effetto giornale e «solo nel Giornale»
+
+- Nuovi campi partita `fotoStile` (`'originale'` | `'giornale'`) e `fotoSoloGiornale` (bool), impostabili in inserimento (`matchPhotoStile`, `matchPhotoSoloGiornale`) e in Modifica Partita (`saveEditMatch` li salva nella lista esplicita); viaggiano con la partita nel sync.
+- `photoDisplay(url, stile)`: con «Effetto giornale» mostra la stessa resa a punti del Giornale (`_gzHalftone`, stile carta), calcolata fuori dal render e messa in cache; usata in anteprime, dettaglio partita e foto aperta grande.
+- Dettaglio partita: la foto non compare se `fotoSoloGiornale`; Riepilogo Stagione (sezione D) idem. Il Giornale la usa sempre (lì è sempre a punti).
+- Bug corretto: all'avvio di una nuova partita la foto della partita inserita prima non veniva azzerata.
+- Manuale (in-app e `.md`) e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.948 — 2026-12-18 — Vista Campo: gettoni più grandi
 
 - `formationPitch`: diametro dei gettoni 54 px fino a 3 giocatori per riga, 48 px con 4, 40 px con 5 o più (prima 38/34/30); OVR, ruolo e nome un po' più grandi. Verificato in Chrome con 6, 8 e 11 per squadra: nessuna sovrapposizione.
