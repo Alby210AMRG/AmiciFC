@@ -1,3 +1,13 @@
+## App v1.947 — 2026-12-18 — Formazione vista sul campo
+
+- Card formazione: interruttore «Elenco | Campo» (`formationViewMode`, salvato in `localStorage.amicifc_form_view`). «Elenco» è la mini-vista di prima.
+- «Campo» (`formationPitch(f)`): squadra B nella metà alta e A nella bassa, come la mini-vista; righe per ruolo (Portiere in porta, un secondo portiere va in difesa; Difensori, Centrocampisti, Attaccanti; i Jolly nella riga meno piena), righe distribuite su tutta la metà campo, altezza del campo in base al numero di righe. Gettone con foto/silhouette, OVR (`overallScore`, in cache per giocatore/partite) e ruolo; nome sotto. In alto nome squadra, OVR medio dei titolari e percentuali della previsione. Riserve (`riserveA/B`) in «Panchina» sotto il campo.
+- Solo visualizzazione: per spostare i giocatori resta l'editor.
+- Ispirato al confronto con EasyKick (formazione disegnata sul campo).
+- Manuale (in-app e `.md`) e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.946 — 2026-12-18 — Foto della partita nel dettaglio
 
 - Dettaglio partita: la foto (`fotoPartita`) compare intera (`object-fit: contain`, max 260 px) sotto risultato e badge; toccandola `openMatchPhoto` la apre nel modal immagine già esistente (Condividi / Scarica). Prima la foto non era mostrata da nessuna parte nel dettaglio.

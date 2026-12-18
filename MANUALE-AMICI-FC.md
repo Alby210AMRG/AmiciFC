@@ -158,6 +158,8 @@ Nell'app questa stessa sezione è raggiungibile con un salto rapido dal pulsante
    - **✏️ Manuale** — le formi tu trascinando i giocatori, per il controllo totale. Per il nome squadra c'è un pulsante 🎲 "Genera nome" (usa l'AI se configurata, altrimenti la stessa lista buffa della Consigliata)
 5. Salva — la trovi tra le formazioni pronte, pronta per "⚽ Gioca questa" quando è il momento. Sotto al nome trovi anche una previsione con le **percentuali di vittoria** di ciascuna squadra (e pareggio) e un breve commento — generato dall'AI se configurata (tranne che per la Consigliata, che usa sempre il commento algoritmico), altrimenti da un testo che varia in base a rivalità tra i presenti, capocannoniere di serata e forma recente dei giocatori più forti. Se modifichi la formazione (✏️) la previsione si ricalcola da sola, e conta anche quanti titolari ha ogni squadra: con un 10 contro 2 la squadra in superiorità numerica parte nettamente favorita
 
+**🏟️ Vista Campo (v1.947)**: sulla card di ogni formazione c'è l'interruttore «Elenco | Campo». In «Campo» le due squadre sono schierate per ruolo (portiere in porta, poi difesa, centrocampo e attacco; i Jolly dove c'è meno gente), con l'OVR di ognuno, l'OVR medio di squadra in alto e le riserve in panchina. L'app ricorda l'ultima scelta. Per spostare i giocatori resta l'editor ✏️.
+
 **📤 Come condividere una formazione con un altro dispositivo**
 1. Apri la formazione → "📤 Invia" — genera un codice a 6 cifre (valido 48 ore) oppure copia un testo da incollare direttamente su WhatsApp
 2. Sull'altro dispositivo: "📥 Ricevi Formazione" → inserisci il codice, oppure incolla il testo ricevuto

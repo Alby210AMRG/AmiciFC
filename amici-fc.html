@@ -1470,6 +1470,27 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 }
 .formation-card:hover { border-color: var(--lime); }
 
+.fp-toggle { display: flex; gap: 4px; background: var(--bg3); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
+.fp-toggle button { flex: 1; border: none; background: transparent; color: var(--text2); font: 700 0.72rem var(--font-body); padding: 6px; border-radius: 8px; cursor: pointer; }
+.fp-toggle button.on { background: var(--lime); color: #14210a; }
+.fp-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; background: var(--bg3); border-radius: 10px; padding: 7px 10px; margin-bottom: 6px; }
+.fp-tn { font-size: 0.78rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-ov { font-size: 0.66rem; color: var(--text2); } .fp-ov b { color: var(--text); font-size: 0.8rem; }
+.fp-pitch { position: relative; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,.5); background: repeating-linear-gradient(0deg, #2f7d3a 0 40px, #2a7134 40px 80px); }
+.fp-mid { position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid rgba(255,255,255,.5); }
+.fp-circle { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; border: 2px solid rgba(255,255,255,.5); border-radius: 50%; }
+.fp-box { position: absolute; left: 28%; right: 28%; height: 34px; border: 2px solid rgba(255,255,255,.5); }
+.fp-box-t { top: -2px; } .fp-box-b { bottom: -2px; }
+.fp-tok { position: absolute; transform: translateX(-50%); width: calc(var(--fp-s) + 26px); text-align: center; z-index: 1; }
+.fp-av { position: relative; width: var(--fp-s); height: var(--fp-s); margin: 0 auto; border-radius: 50%; border: 2px solid #fff; background: #e8eaf0; }
+.fp-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.fp-B .fp-av { border-color: #FF8C00; } .fp-A .fp-av { border-color: #3A7BFF; }
+.fp-ovr { position: absolute; top: -6px; right: -12px; background: #14161f; color: var(--lime); border: 1px solid var(--lime); border-radius: 9px; font: 800 0.6rem var(--font-body); padding: 0 4px; line-height: 1.5; }
+.fp-nm { font: 800 0.64rem var(--font-body); color: #fff; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.fp-rl { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); font: 800 0.5rem var(--font-body); padding: 0 4px; border-radius: 4px; background: #14161f; color: #e8eaf0; line-height: 1.5; }
+.fp-bench { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.fp-bl { font-size: 0.66rem; color: var(--text2); font-weight: 700; }
+.fp-btok { text-align: center; width: 52px; } .fp-btok .fp-av { width: 30px; height: 30px; } .fp-btok .fp-nm { color: var(--text2); text-shadow: none; }
 .mini-field {
   background: repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0px, rgba(255,255,255,0.045) 36px, transparent 36px, transparent 72px),
               radial-gradient(ellipse at 50% -10%, rgba(255,255,220,0.22), transparent 60%),
@@ -3881,8 +3902,38 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
           </div>
         </div>
 
+        <!-- v1.947: vista Elenco / Campo -->
+        <div class="fp-toggle">
+          <button :class="{on: formationViewMode!=='campo'}" @click="setFormationViewMode('elenco')">{{ t("Elenco") }}</button>
+          <button :class="{on: formationViewMode==='campo'}" @click="setFormationViewMode('campo')">{{ t("Campo") }}</button>
+        </div>
+        <template v-if="formationViewMode==='campo'">
+          <div class="fp-head">
+            <div><div class="fp-tn" style="color:#FF8C00">{{ f.nomeSquadraB || 'Squadra B' }}</div><div class="fp-ov">{{ t("OVR medio") }} <b>{{ formationPitch(f).ovrB || '–' }}</b></div></div>
+            <div class="fp-ov" style="text-align:center" v-if="f.stato!=='giocata' && getCachedPrediction(f)">{{ getCachedPrediction(f)?.pctB }}% · {{ getCachedPrediction(f)?.pctX }}% · {{ getCachedPrediction(f)?.pctA }}%</div>
+            <div style="text-align:right"><div class="fp-tn" style="color:#3A7BFF">{{ f.nomeSquadraA || 'Squadra A' }}</div><div class="fp-ov">{{ t("OVR medio") }} <b>{{ formationPitch(f).ovrA || '–' }}</b></div></div>
+          </div>
+          <div class="fp-pitch" :style="{height: formationPitch(f).h + 'px'}">
+            <div class="fp-mid"></div><div class="fp-circle"></div><div class="fp-box fp-box-t"></div><div class="fp-box fp-box-b"></div>
+            <div v-for="tk in formationPitch(f).tokens" :key="tk.side + tk.pid" class="fp-tok" :class="'fp-' + tk.side" :style="{left: tk.x + '%', top: tk.y + '%', '--fp-s': formationPitch(f).size + 'px'}">
+              <div class="fp-av">
+                <img :src="getPlayerPhoto(getPlayer(tk.pid)?.foto, getPlayer(tk.pid)?.uid) || getSilhouette(getPlayer(tk.pid))" alt="">
+                <span v-if="tk.ovr" class="fp-ovr">{{ tk.ovr }}</span>
+                <span class="fp-rl">{{ tk.ruolo }}</span>
+              </div>
+              <div class="fp-nm" style="margin-top:7px">{{ tk.nome }}</div>
+            </div>
+          </div>
+          <div v-if="formationPitch(f).bench.length" class="fp-bench">
+            <span class="fp-bl">🪑 {{ t("Panchina") }}</span>
+            <div v-for="b in formationPitch(f).bench" :key="b.side + b.pid" class="fp-btok" :class="'fp-' + b.side">
+              <div class="fp-av"><img :src="getPlayerPhoto(getPlayer(b.pid)?.foto, getPlayer(b.pid)?.uid) || getSilhouette(getPlayer(b.pid))" alt=""></div>
+              <div class="fp-nm">{{ b.nome }}</div>
+            </div>
+          </div>
+        </template>
         <!-- Mini field preview -->
-        <div class="mini-field">
+        <div v-else class="mini-field">
           <div class="mini-team mini-team-b">
             <span style="font-size:0.92rem;font-weight:900;color:#FFB870;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:20px;border:1.5px solid rgba(255,140,0,0.5);letter-spacing:0.3px">{{ f.nomeSquadraB || 'Squadra B' }}</span>
             <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px">
@@ -6472,6 +6523,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🗞️ {{ t("Quando esce un'edizione nuova, sotto «Giornale» nella barra compare la data e nella Home c'è la sua prima pagina (fascia «Edizione straordinaria» finché non la leggi): toccala per aprirla. La card resta fino all'edizione successiva.") }}</div>
             <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
             <div>📸 {{ t("La foto della partita si può aggiungere anche dopo, da Partite → Modifica: il Giornale la usa da solo, senza ripubblicare.") }}</div>
+            <div>🏟️ {{ t("Nelle Formazioni, l'interruttore «Elenco | Campo» mostra le squadre schierate sul campo per ruolo (portiere, difesa, centrocampo, attacco), con l'OVR di ognuno, l'OVR medio della squadra e le riserve in panchina.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
             <div>📰 <strong>{{ t("Articolo della partita") }}</strong>{{ t(": ogni articolo è scritto nello stile di una grande firma del giornalismo sportivo (scelta a rotazione) usando risultato, marcatori, voti, note dal campo e le curiosità della stagione; l'AI vede anche gli ultimi articoli per non ripeterli. Funziona con qualsiasi provider AI configurato e finisce sempre con una firma simpatica. Se non ti piace, «Rigenera» ne scrive uno diverso.") }}</div>
             <div>🔮 <strong>{{ t("Risultato più probabile") }}</strong>{{ t(": calcolato dai gol medi reali del gruppo e dalla forza delle due squadre, coerente con le percentuali; uguale nel testo, nel PNG e nel commento.") }}</div>
@@ -10011,7 +10063,9 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.946',date:'2026-12-18',items:[
+    const changelogEntries = [{version:'v1.947',date:'2026-12-18',items:[
+      '🏟️ Formazioni: nuova vista «Campo» con i giocatori schierati per ruolo, OVR di ognuno e OVR medio della squadra'
+    ]},{version:'v1.946',date:'2026-12-18',items:[
       '📸 La foto della partita si vede nel dettaglio partita: toccala per aprirla grande, condividerla o scaricarla',
       'Anteprime della foto intere, senza ritagli'
     ]},{version:'v1.945',date:'2026-12-17',items:[
@@ -10619,7 +10673,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.946');
+    const appVersion = ref('1.947');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -12667,6 +12721,57 @@ Rispondi SOLO con questo JSON (niente altro testo):
         // Dimensione foto/nome nel mini-campo formazione: si adatta al numero di giocatori
         // per squadra, da 5vs5 a 11vs11, così le foto restano grandi quando possibile e il
         // campo non diventa comunque troppo alto/affollato con squadre numerose.
+        // v1.947: vista «Campo» della formazione. Squadra B nella metà alta, A nella bassa (come la mini-vista).
+        // Righe per ruolo: portiere in porta, poi difensori, centrocampisti, attaccanti; i Jolly vanno dove c'è meno gente.
+        const formationViewMode = ref((() => { try { return localStorage.getItem('amicifc_form_view') || 'elenco'; } catch(e) { return 'elenco'; } })());
+        const setFormationViewMode = (m) => { formationViewMode.value = m; try { localStorage.setItem('amicifc_form_view', m); } catch(e) {} };
+        const _fpRoleAbbr = { Portiere: 'POR', Difensore: 'DIF', Centrocampista: 'CEN', Attaccante: 'ATT', Jolly: 'JOL' };
+        const _fpOvrCache = new Map();
+        const _fpOvr = (p) => {
+          if (!p || !(p.partiteTotali > 0)) return 0;
+          const k = (p.uid || p.id) + ':' + (groupMatches.value?.length || 0) + ':' + (p.partiteTotali || 0);
+          if (_fpOvrCache.has(k)) return _fpOvrCache.get(k);
+          let v = 0;
+          try { const pMax = Math.max(...groupPlayers.value.map(x => x.partiteTotali || 0), 1); v = Math.round(overallScore(p, pMax)) || 0; } catch(e) {}
+          _fpOvrCache.set(k, v); return v;
+        };
+        const formationPitch = (f) => {
+          const side = (ids, res, top) => {
+            const tit = (ids || []).filter(pid => !(res || []).map(String).includes(String(pid)));
+            const ps = tit.map(pid => ({ pid, p: getPlayer(pid) }));
+            const rows = { g: [], d: [], m: [], a: [] }, jolly = [];
+            ps.forEach(x => { const r = x.p?.ruolo;
+              if (r === 'Portiere') (rows.g.length ? rows.d : rows.g).push(x);
+              else if (r === 'Difensore') rows.d.push(x); else if (r === 'Attaccante') rows.a.push(x);
+              else if (r === 'Centrocampista') rows.m.push(x); else jolly.push(x); });
+            jolly.forEach(x => { const t = ['m','d','a'].sort((a, b) => rows[a].length - rows[b].length)[0]; rows[t].push(x); });
+            const field = ['d','m','a'].map(k => rows[k]).filter(r => r.length);
+            const out = []; const sd = top ? 'B' : 'A';
+            // y = indice di riga dalla porta (0 = portiere); i pixel si calcolano sotto, quando si conosce l'altezza della riga
+            const put = (row, ri) => row.forEach((x, i) => out.push({ side: sd, pid: x.pid, x: (i + 1) / (row.length + 1) * 100, ri,
+              nome: String(x.p?.soprannome || x.p?.nome || '?'), ruolo: _fpRoleAbbr[x.p?.ruolo] || 'JOL', ovr: _fpOvr(x.p) }));
+            const allRows = [...(rows.g.length ? [rows.g] : []), ...field];
+            allRows.forEach((row, ri) => put(row, ri));
+            const ov = out.map(x => x.ovr).filter(Boolean);
+            return { tokens: out, nRows: allRows.length, maxRow: Math.max(1, ...allRows.map(r => r.length)),
+              ovr: ov.length ? Math.round(ov.reduce((a, b) => a + b, 0) / ov.length) : 0,
+              bench: (res || []).map(pid => { const p = getPlayer(pid); return { side: sd, pid, nome: String(p?.soprannome || p?.nome || '?') }; }) };
+          };
+          const B = side(f.squadraB, f.riserveB, true), A = side(f.squadraA, f.riserveA, false);
+          const maxRow = Math.max(B.maxRow, A.maxRow);
+          const size = maxRow >= 5 ? 30 : maxRow === 4 ? 34 : 38;
+          const rowH = size + 32;                                   // gettone (con il ruolo sopra) + nome, senza sovrapporsi
+          const half = Math.max(B.nRows, A.nRows, 2) * rowH + 18;
+          const h = half * 2;
+          const step = (n) => n > 1 ? (half - 24 - (size + 24)) / (n - 1) : 0;   // righe distribuite su tutta la metà campo
+          const toks = [...B.tokens, ...A.tokens].map(t => {
+            const n = t.side === 'B' ? B.nRows : A.nRows;
+            const yPx = n > 1 ? 10 + t.ri * step(n) : half / 2 - size / 2;      // bordo alto del gettone, dalla porta verso il centro
+            const top = t.side === 'B' ? yPx : h - yPx - (size + 26);   // A: tutto il gettone (nome compreso) dentro il campo
+            return { ...t, y: top / h * 100 };
+          });
+          return { tokens: toks, bench: [...B.bench, ...A.bench], ovrA: A.ovr, ovrB: B.ovr, size, h };
+        };
         const miniFieldSize = (f) => {
       const n = Math.max((f?.squadraA||[]).length, (f?.squadraB||[]).length, 1);
       if (n<=5)  return { avatar:68, font:0.92, maxW:80 };
@@ -28025,7 +28130,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       showInstallGuide, forceUpdate, showOnboardingLogin, firebaseLoginThenSync,
       computeFormationPrediction, getCachedPrediction, aiMosca, rigeneraMosca, azzeraRigeneraMosca, zpAvailable, zpWord, zpWordReady, zpInput, zpInput2, zpOldInput, zpChanging, zpBusy, zpMsg, zpSetWord, zpUnlock, zpLock, zpConfirm, zpAsk, zpConfirmOk,
       showGroupCloud, isOnline, groupCloudUrl, groupCloudApiKey, openGroupCloud, saveGroupCloud, showFbHelp, groupSyncOnStartup, refreshFirebaseToken, lastSyncTime, lastSyncError, lazySyncIfNeeded,
-      regenerateFormations, getFormationBalance, miniFieldSize,
+      regenerateFormations, getFormationBalance, miniFieldSize, formationViewMode, setFormationViewMode, formationPitch,
       otherPlayers, addRivalità, removeRivalità, setRivalità, addAffinita, removeAffinita, setAffinita,
       playerFormHistory,
       statsHeroIdx, statsHeroData, homeHeroIdx, homeHeroData, newsExpanded, ptrVisible, ptrLoading, h2hPlayerA, h2hPlayerB, h2hComputed,
