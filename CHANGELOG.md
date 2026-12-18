@@ -1,3 +1,9 @@
+## App v1.948 — 2026-12-18 — Vista Campo: gettoni più grandi
+
+- `formationPitch`: diametro dei gettoni 54 px fino a 3 giocatori per riga, 48 px con 4, 40 px con 5 o più (prima 38/34/30); OVR, ruolo e nome un po' più grandi. Verificato in Chrome con 6, 8 e 11 per squadra: nessuna sovrapposizione.
+
+---
+
 ## App v1.947 — 2026-12-18 — Formazione vista sul campo
 
 - Card formazione: interruttore «Elenco | Campo» (`formationViewMode`, salvato in `localStorage.amicifc_form_view`). «Elenco» è la mini-vista di prima.
