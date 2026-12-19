@@ -772,7 +772,7 @@ textarea.input-field { resize: vertical; min-height: 80px; }
 .player-card::before {
   content: '';
   position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, var(--blue), var(--lime));
+  background: transparent;   /* v1.953: tolta la barra blu→lime in cima alle card giocatore (Home omogenea) */
   border-radius: 16px 16px 0 0;
 }
 
@@ -793,7 +793,7 @@ textarea.input-field { resize: vertical; min-height: 80px; }
 .player-role { font-size: 0.7rem; color: var(--text2); margin-top: 4px; }
 .player-stats { display: flex; justify-content: space-around; margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
 .player-stat  { text-align: center; }
-.player-stat-val { font-family: var(--font-title); font-size: 1rem; color: var(--yellow); }
+.player-stat-val { font-family: var(--font-title); font-size: 1rem; color: var(--text); }
 .player-stat-lbl { font-size: 0.62rem; color: var(--text2); }
 
 /* ═══════════════════════════════════════
@@ -1520,6 +1520,16 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 .rm-sub { margin-top: 3px; min-height: 0; }
 .rm-chip { display: inline-block; font-size: 0.66rem; font-weight: 800; padding: 1px 7px; border-radius: 8px; border: 1px solid var(--border); color: var(--text2); }
 .rm-vote { color: #a78bfa; border-color: rgba(167,139,250,.4); }
+.hs-sum { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.hs-sum > div { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; }
+.hs-sum b { display: block; font-size: 1.3rem; font-weight: 900; color: var(--lime); line-height: 1.1; }
+.hs-sum span { font-size: 0.66rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+.hs-month { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+.hs-mhead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; cursor: pointer; }
+.hs-mcount { font-size: 0.72rem; font-weight: 700; color: var(--text2); }
+.hs-row { padding: 10px 12px; border-top: 1px solid var(--border); cursor: pointer; }
+.hs-chev { color: var(--text2); font-size: 1.3rem; font-weight: 700; flex-shrink: 0; }
+.rm-sub .rm-chip + .rm-chip { margin-left: 4px; }
 .fp-toggle { display: flex; gap: 4px; background: var(--bg3); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
 .fp-toggle button { flex: 1; border: none; background: transparent; color: var(--text2); font: 700 0.72rem var(--font-body); padding: 6px; border-radius: 8px; cursor: pointer; }
 .fp-toggle button.on { background: var(--lime); color: #14210a; }
@@ -5185,70 +5195,38 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
         </div>
 
         <div v-else>
-          <!-- ── Ultime 5 partite ── -->
-          <div class="card-title" style="font-size:0.9rem;margin-bottom:10px">⚡ {{ isHistoryArchived ? t('Partite della stagione') : t('Ultime partite') }}</div>
-          <div v-for="m in sortedMatches.slice(0,5)" :key="'r-'+m.id" class="match-card" @click="viewMatch(m, {readonly: isHistoryArchived})">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="match-date">📅 {{ formatDate(m.data) }}</span>
-              <div style="display:flex;gap:6px">
-                <span v-if="m.votazioneCondivisaPending" class="badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;font-size:0.65rem">{{ t("🗳️ Votazione in corso") }}</span>
-                <span v-if="m.uomoPartita" class="match-mvp">🏅 {{ m.uomoPartita }}</span>
-                <span v-else-if="m.mvp" class="match-mvp">⭐ {{ m.mvp }}</span>
-              </div>
-            </div>
-            <div class="match-score">
-              <div style="text-align:center">
-                <div style="font-size:0.65rem;color:var(--blue);margin-bottom:4px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{m.nomeSquadraA||'A'}}</div>
-                <div class="score-num score-a">{{ m.risultato.goalA }}</div>
-              </div>
-              <div class="score-sep">–</div>
-              <div style="text-align:center">
-                <div style="font-size:0.65rem;color:#FF8C00;margin-bottom:4px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{m.nomeSquadraB||'B'}}</div>
-                <div class="score-num score-b">{{ m.risultato.goalB }}</div>
-              </div>
-            </div>
-            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-              <button class="btn btn-ghost btn-sm" @click.stop="viewMatch(m, {readonly: isHistoryArchived})">{{ t("👁️ Dettaglio") }}</button>
-              <button v-if="!isHistoryArchived" class="btn btn-ghost btn-sm" @click.stop="regenerateNewspaper(m)">{{ t("📤 Condividi") }}</button>
-            </div>
+          <!-- v1.953: Storico in stile Home — riepilogo stagione + partite raggruppate per mese (righe compatte).
+               I due mesi più recenti sono aperti (il tocco sull'intestazione inverte lo stato). -->
+          <div class="hs-sum">
+            <div><b>{{ historySourceMatches.length }}</b><span>{{ t("Partite") }}</span></div>
+            <div><b>{{ historySourceMatches.reduce((n,m)=>n+(m.risultato?.goalA||0)+(m.risultato?.goalB||0),0) }}</b><span>{{ t("Gol") }}</span></div>
+            <div><b>{{ (historySourceMatches.reduce((n,m)=>n+(m.risultato?.goalA||0)+(m.risultato?.goalB||0),0)/Math.max(1,historySourceMatches.length)).toFixed(1) }}</b><span>{{ t("Gol a partita") }}</span></div>
           </div>
-
-          <!-- ── Calendario per il resto ── -->
-          <div v-if="sortedMatches.length > 5" style="margin-top:20px">
-            <div class="card-title" style="font-size:0.9rem;margin-bottom:14px">{{ t("📆 Calendario Completo") }}</div>
-            <div v-for="([yearMonth, monthMatches]) in matchesByMonth" :key="yearMonth" class="calendar-month">
-              <div class="calendar-month-header" @click="toggleCalMonth(yearMonth)">
-                <span>{{ formatMonth(yearMonth) }}</span>
-                <div style="display:flex;align-items:center;gap:8px">
-                  <span class="badge badge-gray">{{ monthMatches.length }} {{ monthMatches.length===1?t('partita'):t('partite') }}</span>
-                  <span style="color:var(--text2);font-size:1rem">{{ openCalMonths.includes(yearMonth) ? '▲' : '▼' }}</span>
-                </div>
-              </div>
-              <div v-if="openCalMonths.includes(yearMonth)" class="calendar-month-body">
-                <div v-for="m in monthMatches" :key="'cal-'+m.id"
-                  class="calendar-match-row" @click="viewMatch(m, {readonly: isHistoryArchived})">
-                  <div class="calendar-day">
-                    <div style="font-size:1.1rem;font-weight:900;color:var(--lime);font-family:var(--font-title)">{{ m.data.slice(8,10) }}</div>
-                    <div style="font-size:0.6rem;color:var(--text2);text-transform:uppercase">{{ getDayName(m.data) }}</div>
-                  </div>
-                  <div class="calendar-match-info">
-                    <div style="font-weight:800;font-size:0.9rem">
-                      <span style="color:var(--blue)">{{ m.risultato.goalA }}</span>
-                      <span style="color:var(--text2);margin:0 6px">–</span>
-                      <span style="color:var(--red)">{{ m.risultato.goalB }}</span>
-                    </div>
-                    <div v-if="m.votazioneCondivisaPending" style="font-size:0.65rem;color:#a78bfa;font-weight:700">{{ t("🗳️ Votazione in corso") }}</div>
-                    <div v-if="m.uomoPartita || m.mvp" style="font-size:0.7rem;color:var(--text2)">
-                      {{ m.uomoPartita ? '🏅 '+m.uomoPartita : '⭐ '+m.mvp }}
-                    </div>
-                  </div>
-                  <div v-if="!isHistoryArchived" style="display:flex;gap:4px">
-                    <button class="btn btn-ghost btn-sm" style="padding:4px 8px" @click.stop="viewMatchPNG(m,'result')">🏆</button>
-                    <button class="btn btn-red btn-sm"   style="padding:4px 8px" @click.stop="deleteMatch(m.id)">🗑️</button>
-                  </div>
-                </div>
-              </div>
+          <div v-for="([yearMonth, monthMatches], mi) in matchesByMonth" :key="yearMonth" class="hs-month">
+            <div class="hs-mhead" @click="toggleCalMonth(yearMonth)">
+              <span class="home-sec">{{ formatMonth(yearMonth) }}</span>
+              <span class="hs-mcount">{{ monthMatches.length }} {{ monthMatches.length===1?t('partita'):t('partite') }} {{ (openCalMonths.includes(yearMonth) !== (mi<2)) ? '▲' : '▼' }}</span>
             </div>
+            <template v-if="openCalMonths.includes(yearMonth) !== (mi<2)">
+              <div v-for="m in monthMatches" :key="'h-'+m.id" class="hs-row" @click="viewMatch(m, {readonly: isHistoryArchived})">
+                <div class="rm-row">
+                  <div class="rm-date"><b>{{ String(m.data||'').slice(8,10) }}</b><span>{{ getDayName(m.data) }}</span></div>
+                  <div class="rm-main">
+                    <div class="rm-line">
+                      <span class="rm-team">{{m.nomeSquadraA||'Squadra A'}}</span>
+                      <span class="rm-score">{{m.risultato?.goalA||0}} – {{m.risultato?.goalB||0}}</span>
+                      <span class="rm-team rm-r">{{m.nomeSquadraB||'Squadra B'}}</span>
+                    </div>
+                    <div class="rm-sub">
+                      <span v-if="m.votazioneCondivisaPending" class="rm-chip rm-vote">{{ t("🗳️ Votazione in corso") }}</span>
+                      <span v-else-if="m.uomoPartita||m.mvp" class="rm-chip">★ {{m.uomoPartita||m.mvp}}</span>
+                      <span v-if="m.fotoPartita && !m.fotoSoloGiornale" class="rm-chip">📷</span>
+                    </div>
+                  </div>
+                  <span class="hs-chev">›</span>
+                </div>
+              </div>
+            </template>
           </div>
         </div>
       </template>
@@ -6587,6 +6565,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
             <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
             <div>📸 {{ t("La foto della partita si può aggiungere anche dopo, da Partite → Modifica: il Giornale la usa da solo, senza ripubblicare.") }}</div>
             <div>🗞️ {{ t("Per la foto della partita puoi scegliere «Originale» o «Effetto giornale» (bianco e nero a punti, come sul Giornale) e spuntare «Mostra solo nel Giornale» per non farla vedere nel dettaglio partita.") }}</div>
+            <div>📅 {{ t("In «Partite» trovi i numeri della stagione e le partite divise per mese (i due mesi più recenti già aperti). Tocca una partita per aprirla: lì ci sono Condividi, Modifica ed Elimina.") }}</div>
             <div>🃏 {{ t("Nella scheda di ogni giocatore la tab «🃏 Carta» mostra la sua carta: bronzo sotto 65 di OVR, argento da 65, oro da 75, olografica da 85, viola per i Mercenari. Trascina il dito sulla carta o inclina il telefono per i riflessi; «Condividi la carta» la salva come immagine.") }}</div>
             <div>🏟️ {{ t("Nelle Formazioni, l'interruttore «Elenco | Campo» mostra le squadre schierate sul campo per ruolo (portiere, difesa, centrocampo, attacco), con l'OVR di ognuno, l'OVR medio della squadra e le riserve in panchina.") }}</div>
             <div>📨 <strong>{{ t("Invita") }}</strong>{{ t(": prima voce del menu Altro (e card «Invita gli amici» nel carosello della home). Si apre una schermata con due scelte:") }} <strong>{{ t("invitare un giocatore nel tuo gruppo") }}</strong> {{ t("(link collegato al gruppo: chi lo apre su un telefono senza app trova tutto già collegato) oppure") }} <strong>{{ t("far conoscere l'app a un altro gruppo") }}</strong> {{ t("(link all'app, istruzioni per installarla e guida di configurazione su GitHub). In entrambi i casi copi il messaggio o lo condividi su WhatsApp. Installazione: Android: Installa; iPhone: Condividi → Aggiungi alla Home.") }}</div>
@@ -10160,7 +10139,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.952',date:'2026-12-19',items:[
+    const changelogEntries = [{version:'v1.953',date:'2026-12-19',items:[
+      '📅 Partite: nuovo Storico con i numeri della stagione e le partite divise per mese, nello stile della Home',
+      'Per condividere o eliminare una partita aprila: i pulsanti sono nel dettaglio',
+      '👥 Giocatori: card più pulite'
+    ]},{version:'v1.952',date:'2026-12-19',items:[
       '🎨 Home più pulita: un solo colore d\'accento, riquadri e striscia del Manuale più sobri',
       'Ultime Partite più compatte: data, squadre e risultato su una riga, MVP sotto',
       'Barra in basso: la pagina in cui sei è evidenziata in verde'
@@ -10789,7 +10772,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.952');
+    const appVersion = ref('1.953');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');

@@ -1,3 +1,13 @@
+## App v1.953 — 2026-12-19 — Storico partite e Giocatori nello stile della Home (mockup approvato da Alby)
+
+- **Storico**: tolte le card «Ultime 5» (con Dettaglio/Condividi) e il «Calendario completo» separato. Ora: riepilogo `.hs-sum` (partite, gol, gol a partita della stagione mostrata, anche archiviata) + un riquadro `.hs-month` per mese da `matchesByMonth`, righe `.rm-row` come in Home (giorno + nome del giorno, squadre, risultato lime, chip MVP / votazione / 📷 se c'è una foto visibile). I due mesi più recenti sono aperti: il tocco sull'intestazione inverte lo stato (`openCalMonths.includes(ym) !== (indice<2)`).
+- Condividi, immagine risultato ed Elimina non sono più nella lista: restano nel dettaglio partita (Condividi grande, Modifica, Elimina con conferma `askDeleteMatch`).
+- Risolta l'incoerenza dei colori (nome Squadra A azzurro ma risultato arancione).
+- **Giocatori**: tolta la barretta blu→lime sopra le card, gol in colore testo. Cerchio foto invariato (colore per voto/infortunio).
+- `lang/en.json`: «Gol a partita».
+
+---
+
 ## App v1.952 — 2026-12-19 — Ritocco grafico della Home (punto 5 del confronto EasyKick, approvato da Alby col prima/dopo)
 
 - **Barra in basso**: tolti i colori per voce (verde/blu/giallo/viola); voci grigie e voce attiva lime con lineetta sopra (`.nav-item.active`). Tema chiaro: voci bianche al 72%, attiva bianco pieno.
