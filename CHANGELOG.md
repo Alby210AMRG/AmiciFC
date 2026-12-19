@@ -1,3 +1,13 @@
+## App v1.954 — 2026-12-19 — Dettaglio partita e Statistiche nello stile della Home (mockup approvato da Alby)
+
+- **Dettaglio partita**: testata `.md-score` con nomi delle squadre (pallino arancione/azzurro) ai lati e risultato lime al centro; data `.md-date`; chip Uomo Partita/MVP/formato/durata Live uniformi (`.rm-chip`).
+- **Commento AI una volta sola**: tolto il doppione (prima `ai-comment-box` sotto Condividi + «Commento AI» in fondo). Resta un solo box `.md-ai` subito dopo Condividi, con l'eventuale titolo del giornale.
+- Intestazioni squadre `.md-th` (pallino, nome, gol della squadra a destra); «Elimina» con solo bordo/scritta rossi (`.md-del`), conferma invariata.
+- **Statistiche**: titoli delle classifiche (`.st-h`) su una riga intera, pulsanti Andamento/Condividi compatti e arrotondati (`.st-act`) sotto il titolo (`div:has(> .st-h)` va a capo).
+- Nessun testo nuovo da tradurre.
+
+---
+
 ## App v1.953 — 2026-12-19 — Storico partite e Giocatori nello stile della Home (mockup approvato da Alby)
 
 - **Storico**: tolte le card «Ultime 5» (con Dettaglio/Condividi) e il «Calendario completo» separato. Ora: riepilogo `.hs-sum` (partite, gol, gol a partita della stagione mostrata, anche archiviata) + un riquadro `.hs-month` per mese da `matchesByMonth`, righe `.rm-row` come in Home (giorno + nome del giorno, squadre, risultato lime, chip MVP / votazione / 📷 se c'è una foto visibile). I due mesi più recenti sono aperti: il tocco sull'intestazione inverte lo stato (`openCalMonths.includes(ym) !== (indice<2)`).
