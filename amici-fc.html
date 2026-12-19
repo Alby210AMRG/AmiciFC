@@ -398,14 +398,11 @@ body {
   color: var(--text2);
 }
 .nav-item svg { width: 26px; height: 26px; }
-.nav-item.nav-home { color: #4ade80; }
-.nav-item.nav-stats { color: #60a5fa; }
-.nav-item.nav-history { color: #fbbf24; }
-.nav-item.nav-altro { color: #c084fc; }
+.nav-item.active { color: var(--lime); }   /* v1.952: un solo colore d'accento; la voce attiva è lime */
+.nav-item.active::before { content: ''; position: absolute; top: 4px; left: 50%; width: 34px; height: 3px; margin-left: -17px; border-radius: 3px; background: currentColor; }
 /* ═══ v1.939 — Giornale dello Sportivo ═══ */
 .nav-item { position: relative; }
-.nav-item.nav-giornale { color: #60a5fa; }
-[data-theme="light"] .nav-item.nav-giornale { color: #FFFFFF; }
+.nav-item.nav-giornale.gz-new .gz-date { color: var(--lime); opacity: 1; }
 .nav-item.nav-giornale.gz-new svg { animation: gzPulse 1.8s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(255,90,77,.65)); }
 .nav-item.nav-giornale.gz-has-date { gap: 2px; padding-top: 4px; padding-bottom: 4px; }
 .nav-item.nav-giornale.gz-has-date svg { width: 24px; height: 24px; }
@@ -510,7 +507,8 @@ body {
 [data-theme="light"] .nav-item.nav-stats,
 [data-theme="light"] .nav-item.nav-history,
 [data-theme="light"] .nav-item.nav-altro,
-[data-theme="light"] .nav-item             { color: #FFFFFF; }
+[data-theme="light"] .nav-item             { color: rgba(255,255,255,.72); }
+[data-theme="light"] .nav-item.active      { color: #FFFFFF; }
 .nav-item.center-btn {
   background: transparent;
   border: 2px solid rgb(var(--pa, 166,255,77));
@@ -1503,6 +1501,25 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 .pc-hint { text-align: center; font-size: 0.72rem; color: var(--text2); margin-bottom: 10px; }
 @media (prefers-reduced-motion: reduce) { .pc { transition: none; } }
 .ph-solo { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text2); }
+.home-tile { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 12px 4px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.home-tile svg { color: var(--lime); }
+.home-tile span { font-size: 12px; font-weight: 700; }
+.home-strip { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); cursor: pointer; }
+.home-strip > div:first-child { font-size: 1.6rem !important; }
+.home-strip .hero-title { font-size: 0.95rem; color: var(--text); text-shadow: none; }
+.home-strip .hero-sub { font-size: 0.72rem; color: var(--text2); font-style: normal; text-shadow: none; }
+.home-sec { font-size: 12px; font-weight: 800; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+.home-more { font-size: 12px; font-weight: 800; color: var(--lime); background: none; border: none; cursor: pointer; }
+.rm-row { display: flex; align-items: center; gap: 12px; }
+.rm-date { width: 38px; flex-shrink: 0; text-align: center; border-radius: 10px; background: var(--bg3); padding: 4px 0; line-height: 1.05; }
+.rm-date b { display: block; font-size: 1.05rem; font-weight: 900; color: var(--text); } .rm-date span { font-size: 0.6rem; font-weight: 800; color: var(--text2); text-transform: uppercase; }
+.rm-main { flex: 1; min-width: 0; }
+.rm-line { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; }
+.rm-team { font-size: 0.86rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rm-r { text-align: right; }
+.rm-score { font-size: 1.15rem; font-weight: 900; color: var(--lime); white-space: nowrap; }
+.rm-sub { margin-top: 3px; min-height: 0; }
+.rm-chip { display: inline-block; font-size: 0.66rem; font-weight: 800; padding: 1px 7px; border-radius: 8px; border: 1px solid var(--border); color: var(--text2); }
+.rm-vote { color: #a78bfa; border-color: rgba(167,139,250,.4); }
 .fp-toggle { display: flex; gap: 4px; background: var(--bg3); border-radius: 10px; padding: 3px; margin-bottom: 8px; }
 .fp-toggle button { flex: 1; border: none; background: transparent; color: var(--text2); font: 700 0.72rem var(--font-body); padding: 6px; border-radius: 8px; cursor: pointer; }
 .fp-toggle button.on { background: var(--lime); color: #14210a; }
@@ -3583,7 +3600,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       <!-- Richiamo al Manuale del Campetto (6/8/2026): visibile solo se "Card Tutorial" è attivo
            (stessa logica di visibilità delle card tutorial — Alby, 6/8/2026) — sempre subito sotto
            il carosello, e sotto il box Riepilogo Stagione quando presente. -->
-      <div v-if="currentGroup && tutorialEnabled" class="hero-card" style="background:linear-gradient(135deg,#0a1628,#1e3a5f 60%,#3a7bff);cursor:pointer" @click="currentView='manuale'">
+      <div v-if="currentGroup && tutorialEnabled" class="home-strip" @click="currentView='manuale'">
         <div style="flex-shrink:0;position:relative;z-index:1;font-size:2.2rem;line-height:1">📖</div>
         <div style="flex:1;text-align:left;position:relative;z-index:1">
           <div class="hero-title">{{ t("Manuale del Campetto") }}</div>
@@ -3601,15 +3618,15 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 
       <template v-if="currentGroup">
         <div :style="'margin-bottom:10px;border-radius:12px;display:flex;gap:8px;height:auto'">
-          <button @click="setHomeSeg(0)" :style="'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;border-radius:12px;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;background:'+(settings.darkTheme?'rgba(96,165,250,.15)':'rgba(21,101,192,.1)')+';color:'+(settings.darkTheme?'#60a5fa':'#1565C0')">
+          <button @click="setHomeSeg(0)" class="home-tile">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span style="font-size:12px;font-weight:700">{{ t("Stats") }}</span>
           </button>
-          <button @click="setHomeSeg(1)" :style="'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;border-radius:12px;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;background:'+(settings.darkTheme?'rgba(74,222,128,.15)':'rgba(47,143,47,.1)')+';color:'+(settings.darkTheme?'#4ade80':'#2F8F2F')">
+          <button @click="setHomeSeg(1)" class="home-tile">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
             <span style="font-size:12px;font-weight:700">{{ t("Giocatori") }}</span>
           </button>
-          <button @click="setHomeSeg(2)" :style="'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;border-radius:12px;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;background:'+(settings.darkTheme?'rgba(251,191,36,.15)':'rgba(217,119,6,.1)')+';color:'+(settings.darkTheme?'#fbbf24':'#D97706')">
+          <button @click="setHomeSeg(2)" class="home-tile">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span style="font-size:12px;font-weight:700">{{ t("Partite") }}</span>
           </button>
@@ -3617,27 +3634,26 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 
         <div v-if="recentMatches.length" style="margin-bottom:10px;background:var(--card);border-radius:16px;overflow:hidden">
           <div style="padding:8px 12px 6px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
-            <span style="font-size:17px;font-weight:700;color:var(--text2);letter-spacing:1px;text-transform:uppercase">🕐 {{ t("Ultime Partite") }}</span>
-            <button @click="currentView='history'" style="font-size:17px;font-weight:700;color:var(--lime);background:none;border:none;cursor:pointer">{{ t("Vedi tutte") }} →</button>
+            <span class="home-sec">{{ t("Ultime Partite") }}</span>
+            <button @click="currentView='history'" class="home-more">{{ t("Vedi tutte") }} →</button>
           </div>
           <div v-for="(m,mi) in recentMatches" :key="m.id"
             style="padding:10px 12px;cursor:pointer"
             :style="mi<recentMatches.length-1?'border-bottom:1px solid var(--border)':''"
             @click="viewMatch(m)">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-              <span style="font-size:9px;color:var(--text2);font-weight:600">{{formatDate(m.data)}}</span>
-              <span v-if="m.votazioneCondivisaPending" style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:rgba(167,139,250,0.18);color:#a78bfa;flex-shrink:0">{{ t("🗳️ Votazione in corso") }}</span>
-              <span v-else-if="m.uomoPartita||m.mvp" style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:#FEF3C7;color:#92400E;flex-shrink:0;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⭐ {{m.uomoPartita||m.mvp}}</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:2px">
-              <div style="display:flex;align-items:center;gap:8px">
-                <span style="flex:1;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#FF6B35">{{m.nomeSquadraA||'Squadra A'}}</span>
-                <span style="flex:1;font-size:14px;font-weight:800;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#60a5fa">{{m.nomeSquadraB||'Squadra B'}}</span>
-              </div>
-              <div style="display:flex;justify-content:center;align-items:center;gap:10px;padding:4px 0">
-                <span style="font-size:22px;font-weight:900;color:#FF6B35">{{m.risultato?.goalA||0}}</span>
-                <span style="font-size:13px;color:var(--text2)">—</span>
-                <span style="font-size:22px;font-weight:900;color:#60a5fa">{{m.risultato?.goalB||0}}</span>
+            <!-- v1.952: riga compatta — data a sinistra, squadre e risultato su una riga, MVP sotto -->
+            <div class="rm-row">
+              <div class="rm-date"><b>{{ String(m.data||'').slice(8,10) }}</b><span>{{ formatDate(m.data).split(' ')[1] || '' }}</span></div>
+              <div class="rm-main">
+                <div class="rm-line">
+                  <span class="rm-team">{{m.nomeSquadraA||'Squadra A'}}</span>
+                  <span class="rm-score">{{m.risultato?.goalA||0}} – {{m.risultato?.goalB||0}}</span>
+                  <span class="rm-team rm-r">{{m.nomeSquadraB||'Squadra B'}}</span>
+                </div>
+                <div class="rm-sub">
+                  <span v-if="m.votazioneCondivisaPending" class="rm-chip rm-vote">{{ t("🗳️ Votazione in corso") }}</span>
+                  <span v-else-if="m.uomoPartita||m.mvp" class="rm-chip">★ {{m.uomoPartita||m.mvp}}</span>
+                </div>
               </div>
             </div>
         </div>
@@ -7669,12 +7685,12 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
   <!-- ── BOTTOM NAV ── -->
   <nav class="bottom-nav">
     <!-- Home -->
-    <button class="nav-item nav-home" @click="currentView='home'" style="-webkit-tap-highlight-color:transparent">
+    <button class="nav-item nav-home" :class="{active: currentView==='home'}" @click="currentView='home'" style="-webkit-tap-highlight-color:transparent">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
       {{ t('Home') }}
     </button>
     <!-- Giornale (v1.939: al posto di Stats, che resta nel menu Altro) -->
-    <button class="nav-item nav-giornale" :class="{'gz-new': giornaleHasNew, 'gz-has-date': !!giornaleNavDate}" @click="currentView='giornale'" style="-webkit-tap-highlight-color:transparent">
+    <button class="nav-item nav-giornale" :class="{'gz-new': giornaleHasNew, 'gz-has-date': !!giornaleNavDate, active: currentView==='giornale'}" @click="currentView='giornale'" style="-webkit-tap-highlight-color:transparent">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V4zm16 4h-1v9a1 1 0 0 0 2 0V9a1 1 0 0 0-1-1zM7 7v4h8V7H7zm0 6v1.5h8V13H7zm0 3v1.5h5V16H7z"/></svg>
       <span v-if="giornaleHasNew" class="gz-dot"></span>
       {{ t('Giornale') }}
@@ -7685,7 +7701,7 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
       <img :src="activeBall.img" alt="Nuova Partita" class="center-btn-ball">
     </button>
     <!-- Partite -->
-    <button class="nav-item nav-history" @click="currentView='history'" style="-webkit-tap-highlight-color:transparent">
+    <button class="nav-item nav-history" :class="{active: currentView==='history'}" @click="currentView='history'" style="-webkit-tap-highlight-color:transparent">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
       {{ t('Partite') }}
     </button>
@@ -10144,7 +10160,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.951',date:'2026-12-18',items:[
+    const changelogEntries = [{version:'v1.952',date:'2026-12-19',items:[
+      '🎨 Home più pulita: un solo colore d\'accento, riquadri e striscia del Manuale più sobri',
+      'Ultime Partite più compatte: data, squadre e risultato su una riga, MVP sotto',
+      'Barra in basso: la pagina in cui sei è evidenziata in verde'
+    ]},{version:'v1.951',date:'2026-12-18',items:[
       '🃏 Carta olografica rifatta: fondo scuro con riflessi arcobaleno in movimento',
       'Scheda giocatore: tab più leggibili sul telefono, «Carta» prima di «Achievement», «Condividi Card Giocatore» solo in Statistiche',
       '📰 Giornale: le foto verticali non vengono più tagliate'
@@ -10769,7 +10789,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.951');
+    const appVersion = ref('1.952');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');

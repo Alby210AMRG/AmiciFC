@@ -1,3 +1,13 @@
+## App v1.952 — 2026-12-19 — Ritocco grafico della Home (punto 5 del confronto EasyKick, approvato da Alby col prima/dopo)
+
+- **Barra in basso**: tolti i colori per voce (verde/blu/giallo/viola); voci grigie e voce attiva lime con lineetta sopra (`.nav-item.active`). Tema chiaro: voci bianche al 72%, attiva bianco pieno.
+- **Riquadri Stats/Giocatori/Partite**: classe `.home-tile` (card neutra con bordo, icona lime) al posto degli stili inline colorati.
+- **Manuale del Campetto**: striscia `.home-strip` neutra al posto della hero-card blu.
+- **Ultime Partite**: riga compatta `.rm-*` — riquadro data (giorno + mese), squadre e risultato lime su una riga, chip MVP / «Votazione in corso» sotto; intestazione 12px invece di 17px.
+- Carosello invariato. Nessun testo nuovo da tradurre.
+
+---
+
 ## App v1.951 — 2026-12-18 — Rifiniture carta, tab e foto del Giornale (segnalate da Alby con screenshot)
 
 - **Tab scheda giocatore**: ordine Statistiche · Storico · Carta · Achievement; icona sopra e testo sotto, mai a capo (prima «Achievement» andava su due righe e le tab erano disallineate).
