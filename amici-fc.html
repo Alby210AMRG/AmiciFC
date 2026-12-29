@@ -1515,7 +1515,8 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 .rm-date b { display: block; font-size: 1.05rem; font-weight: 900; color: var(--text); } .rm-date span { font-size: 0.6rem; font-weight: 800; color: var(--text2); text-transform: uppercase; }
 .rm-main { flex: 1; min-width: 0; }
 .rm-line { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; }
-.rm-team { font-size: 0.86rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rm-r { text-align: right; }
+.rm-team { font-size: 0.86rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; } .rm-r { justify-content: flex-end; text-align: right; }
+.rm-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }   /* v1.957: pallino squadra (A blu, B arancio) + nome troncato */
 .rm-score { font-size: 1.15rem; font-weight: 900; color: var(--lime); white-space: nowrap; }
 .rm-sub { margin-top: 3px; min-height: 0; }
 .rm-chip { display: inline-block; font-size: 0.66rem; font-weight: 800; padding: 1px 7px; border-radius: 8px; border: 1px solid var(--border); color: var(--text2); }
@@ -1540,12 +1541,12 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 .md-ai-h { font-size: 0.66rem; font-weight: 800; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
 .md-th { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
 .md-th span { display: flex; align-items: center; gap: 6px; } .md-th b { color: var(--text); font-size: 0.95rem; }
-.md-share { position: relative; overflow: hidden; font-size: 1.05rem; padding: 15px; animation: mdPulse 2.4s ease-in-out infinite; }
-.md-share::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: mdShine 2.4s ease-in-out infinite; pointer-events: none; }
+.md-share { position: relative; overflow: hidden; font-size: 1.05rem; padding: 15px; animation: mdPulse 1.6s ease-in-out infinite; }   /* v1.957: variante A scelta da Alby — alone più largo, riflesso più frequente e luminoso */
+.md-share::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.8), transparent); transform: skewX(-20deg); animation: mdShine 1.6s ease-in-out infinite; pointer-events: none; }
 .md-share:active { transform: scale(.97); }
 .md-share.busy { animation: none; opacity: .8; } .md-share.busy::after { display: none; }
-@keyframes mdPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(166,255,77,.55); } 50% { box-shadow: 0 0 0 8px rgba(166,255,77,0); } }
-@keyframes mdShine { 0% { left: -60%; } 55%,100% { left: 130%; } }
+@keyframes mdPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(166,255,77,.8); } 60% { box-shadow: 0 0 0 14px rgba(166,255,77,0); } }
+@keyframes mdShine { 0% { left: -60%; } 50%,100% { left: 130%; } }
 @media (prefers-reduced-motion: reduce) { .md-share, .md-share::after { animation: none; } }
 .md-del { color: var(--red) !important; border-color: rgba(248,113,113,.45) !important; }
 .st-h { font-size: 1rem !important; flex-basis: 100%; }
@@ -3677,9 +3678,9 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
               <div class="rm-date"><b>{{ String(m.data||'').slice(8,10) }}</b><span>{{ formatDate(m.data).split(' ')[1] || '' }}</span></div>
               <div class="rm-main">
                 <div class="rm-line">
-                  <span class="rm-team">{{m.nomeSquadraA||'Squadra A'}}</span>
+                  <span class="rm-team"><i class="md-dot md-a"></i><span class="rm-nm">{{m.nomeSquadraA||'Squadra A'}}</span></span>
                   <span class="rm-score">{{m.risultato?.goalA||0}} – {{m.risultato?.goalB||0}}</span>
-                  <span class="rm-team rm-r">{{m.nomeSquadraB||'Squadra B'}}</span>
+                  <span class="rm-team rm-r"><span class="rm-nm">{{m.nomeSquadraB||'Squadra B'}}</span><i class="md-dot md-b"></i></span>
                 </div>
                 <div class="rm-sub">
                   <span v-if="m.votazioneCondivisaPending" class="rm-chip rm-vote">{{ t("🗳️ Votazione in corso") }}</span>
@@ -5235,9 +5236,9 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
                   <div class="rm-date"><b>{{ String(m.data||'').slice(8,10) }}</b><span>{{ getDayName(m.data) }}</span></div>
                   <div class="rm-main">
                     <div class="rm-line">
-                      <span class="rm-team">{{m.nomeSquadraA||'Squadra A'}}</span>
+                      <span class="rm-team"><i class="md-dot md-a"></i><span class="rm-nm">{{m.nomeSquadraA||'Squadra A'}}</span></span>
                       <span class="rm-score">{{m.risultato?.goalA||0}} – {{m.risultato?.goalB||0}}</span>
-                      <span class="rm-team rm-r">{{m.nomeSquadraB||'Squadra B'}}</span>
+                      <span class="rm-team rm-r"><span class="rm-nm">{{m.nomeSquadraB||'Squadra B'}}</span><i class="md-dot md-b"></i></span>
                     </div>
                     <div class="rm-sub">
                       <span v-if="m.votazioneCondivisaPending" class="rm-chip rm-vote">{{ t("🗳️ Votazione in corso") }}</span>
@@ -10165,7 +10166,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.956',date:'2026-12-30',items:[
+    const changelogEntries = [{version:'v1.957',date:'2026-12-30',items:[
+      '🔵🟠 Home e Storico: pallino blu davanti alla Squadra A e arancione accanto alla Squadra B',
+      '📤 Pulsante Condividi ancora più visibile (alone e riflesso più evidenti)',
+      'Aggiornamento obbligatorio: così tutti vedono le squadre nello stesso modo'
+    ]},{version:'v1.956',date:'2026-12-30',items:[
       '🔵🟠 Squadre coerenti ovunque: la Squadra A è sempre prima (a sinistra o in alto) e blu, la Squadra B sempre seconda (a destra o in basso) e arancione',
       'Formazioni (Elenco, Campo, probabilità), immagine e testo della formazione, inserimento risultato, formazione manuale: ordine e colori sistemati'
     ]},{version:'v1.955',date:'2026-12-30',items:[
@@ -10808,7 +10813,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.956');
+    const appVersion = ref('1.957');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');

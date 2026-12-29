@@ -1,3 +1,13 @@
+## App v1.957 — 2026-12-30 — Pallini squadra in Home/Storico, Condividi più visibile, aggiornamento obbligatorio
+
+Scelte di Alby sul mockup: pulsante variante **A**, **pallini** come nel mockup.
+
+- **Home (Ultime partite) e Storico**: pallino blu prima della Squadra A, pallino arancione dopo la Squadra B (verso il bordo, come nel dettaglio partita). `.rm-team` ora flex, nome in `.rm-nm` con troncamento; riusa `.md-dot .md-a/.md-b`.
+- **Pulsante Condividi** (`.md-share`): ciclo 1,6 s invece di 2,4 s, alone fino a 14 px (prima 8), riflesso più luminoso. Fermo con «riduci movimento».
+- **`version.json` con `critical: true`**: tutti i dispositivi si aggiornano da soli, così nessuno resta con le squadre ancora invertite (v1.955–v1.956).
+
+---
+
 ## App v1.956 · Inspector v1.37 — 2026-12-30 — Squadre coerenti ovunque (posizione e colore)
 
 Richiesta di Alby: «La squadra deve essere corretta da dove si inserisce al risultato alla condivisione al dettaglio della partita, sia la posizione sia il colore». Regola unica: **Squadra A = prima (sinistra / in alto), blu #3A7BFF 🔵; Squadra B = seconda (destra / in basso), arancione #FF8C00 🟠.** Verificato con una scansione di tutti i punti in cui compaiono entrambe le squadre (template, canvas, testi WhatsApp, Inspector).
