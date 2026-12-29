@@ -900,8 +900,8 @@ textarea.input-field { resize: vertical; min-height: 80px; }
   font-size: 2.4rem;
   line-height: 1;
 }
-.score-a { color: #FF8C00; }
-.score-b { color: var(--blue); }
+.score-a { color: var(--blue); }   /* v1.956: A blu, B arancio ovunque */
+.score-b { color: #FF8C00; }
 .score-sep { font-family: var(--font-title); font-size: 1.5rem; color: var(--text2); }
 
 .match-date { font-size: 0.75rem; color: var(--text2); }
@@ -2204,7 +2204,7 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
       <div v-if="matchSostituzioni.length" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
         <div style="font-size:0.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">{{ t("Sostituzioni già registrate") }}</div>
         <div v-for="(s,idx) in matchSostituzioni" :key="idx" style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:0.8rem">
-          <span>{{ s.squadra==='A'?'🔵':'🔴' }} {{ getPlayer(s.infortunatoUid)?.soprannome||getPlayer(s.infortunatoUid)?.nome }} → {{ getPlayer(s.sostitutoUid)?.soprannome||getPlayer(s.sostitutoUid)?.nome }}</span>
+          <span>{{ s.squadra==='A'?'🔵':'🟠' }} {{ getPlayer(s.infortunatoUid)?.soprannome||getPlayer(s.infortunatoUid)?.nome }} → {{ getPlayer(s.sostitutoUid)?.soprannome||getPlayer(s.sostitutoUid)?.nome }}</span>
           <button class="btn btn-ghost btn-sm" style="padding:2px 8px" @click="removeSostituzione(idx)">✕</button>
         </div>
       </div>
@@ -3822,7 +3822,7 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
             </div>
           </div>
           <div class="input-group" style="margin:0">
-            <label class="input-label">{{ t("🔴 Nome Squadra B") }}</label>
+            <label class="input-label">{{ t("🟠 Nome Squadra B") }}</label>
             <div style="display:flex;gap:6px">
               <input class="input-field" v-model="manualFormation.nomeSquadraB" placeholder="Squadra B" style="padding:8px">
               <button type="button" class="btn btn-ghost btn-sm" style="padding:8px 10px;flex-shrink:0" title="Genera nome" @click="generaNomeSquadraManuale('B')">🎲</button>
@@ -3876,14 +3876,14 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
         <div class="card-title" style="font-size:0.85rem">📋 Anteprima {{ computeFormato(manualFormation.squadraA, manualFormation.squadraB, manualFormation.riserveA, manualFormation.riserveB) }}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div>
-            <div style="font-weight:800;color:#FF8C00;margin-bottom:6px;font-size:0.82rem">🔵 {{ manualFormation.nomeSquadraA }}</div>
+            <div style="font-weight:800;color:var(--blue);margin-bottom:6px;font-size:0.82rem">🔵 {{ manualFormation.nomeSquadraA }}</div>
             <div v-for="pid in manualFormation.squadraA" :key="pid" style="font-size:0.78rem;padding:2px 0">
               {{ roleEmoji(getPlayer(pid)?.ruolo) }} {{ getPlayer(pid)?.soprannome || getPlayer(pid)?.nome }}
               <span v-if="manualFormation.riserveA.includes(pid)" style="color:var(--yellow);font-size:0.68rem">{{ t("🪑 riserva") }}</span>
             </div>
           </div>
           <div>
-            <div style="font-weight:800;color:var(--blue);margin-bottom:6px;font-size:0.82rem">🔴 {{ manualFormation.nomeSquadraB }}</div>
+            <div style="font-weight:800;color:#FF8C00;margin-bottom:6px;font-size:0.82rem">🟠 {{ manualFormation.nomeSquadraB }}</div>
             <div v-for="pid in manualFormation.squadraB" :key="pid" style="font-size:0.78rem;padding:2px 0">
               {{ roleEmoji(getPlayer(pid)?.ruolo) }} {{ getPlayer(pid)?.soprannome || getPlayer(pid)?.nome }}
               <span v-if="manualFormation.riserveB.includes(pid)" style="color:var(--yellow);font-size:0.68rem">{{ t("🪑 riserva") }}</span>
@@ -3989,9 +3989,9 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
         </div>
         <template v-if="formationViewMode==='campo'">
           <div class="fp-head">
-            <div><div class="fp-tn" style="color:#FF8C00">{{ f.nomeSquadraB || 'Squadra B' }}</div><div class="fp-ov">{{ t("OVR medio") }} <b>{{ formationPitch(f).ovrB || '–' }}</b></div></div>
-            <div class="fp-ov" style="text-align:center" v-if="f.stato!=='giocata' && getCachedPrediction(f)">{{ getCachedPrediction(f)?.pctB }}% · {{ getCachedPrediction(f)?.pctX }}% · {{ getCachedPrediction(f)?.pctA }}%</div>
-            <div style="text-align:right"><div class="fp-tn" style="color:#3A7BFF">{{ f.nomeSquadraA || 'Squadra A' }}</div><div class="fp-ov">{{ t("OVR medio") }} <b>{{ formationPitch(f).ovrA || '–' }}</b></div></div>
+            <div><div class="fp-tn" style="color:#3A7BFF">{{ f.nomeSquadraA || 'Squadra A' }}</div><div class="fp-ov">{{ t("OVR medio") }} <b>{{ formationPitch(f).ovrA || '–' }}</b></div></div>
+            <div class="fp-ov" style="text-align:center" v-if="f.stato!=='giocata' && getCachedPrediction(f)">{{ getCachedPrediction(f)?.pctA }}% · {{ getCachedPrediction(f)?.pctX }}% · {{ getCachedPrediction(f)?.pctB }}%</div>
+            <div style="text-align:right"><div class="fp-tn" style="color:#FF8C00">{{ f.nomeSquadraB || 'Squadra B' }}</div><div class="fp-ov">{{ t("OVR medio") }} <b>{{ formationPitch(f).ovrB || '–' }}</b></div></div>
           </div>
           <div class="fp-pitch" :style="{height: formationPitch(f).h + 'px'}">
             <div class="fp-mid"></div><div class="fp-circle"></div><div class="fp-box fp-box-t"></div><div class="fp-box fp-box-b"></div>
@@ -4014,20 +4014,9 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
         </template>
         <!-- Mini field preview -->
         <div v-else class="mini-field">
-          <div class="mini-team mini-team-b">
-            <span style="font-size:0.92rem;font-weight:900;color:#FFB870;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:20px;border:1.5px solid rgba(255,140,0,0.5);letter-spacing:0.3px">{{ f.nomeSquadraB || 'Squadra B' }}</span>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px">
-              <div v-for="pid in (f.squadraB||[])" :key="pid" class="mini-player red">
-                <div class="mini-avatar" :style="{width:miniFieldSize(f).avatar+'px',height:miniFieldSize(f).avatar+'px'}">
-                  <img v-if="getPlayerPhoto(getPlayer(pid)?.foto, getPlayer(pid)?.uid)" :src="getPlayerPhoto(getPlayer(pid)?.foto, getPlayer(pid)?.uid)" :alt="getPlayer(pid)?.nome" style="width:100%;height:100%;object-fit:cover;border-radius:50%" @error="onPhotoError($event, getPlayer(pid)?.uid)">
-                  <img v-else :src="getSilhouette(getPlayer(pid))" style="width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0.6">
-                </div>
-                <div :style="{fontSize:miniFieldSize(f).font+'rem',maxWidth:miniFieldSize(f).maxW+'px'}" style="text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">{{ getPlayer(pid)?.soprannome || getPlayer(pid)?.nome }}</div>
-              </div>
-            </div>
-          </div>
-          <div class="mini-field-center">VS</div>
-          <div class="mini-team mini-team-a">
+          <!-- v1.956: Squadra A sopra (prima), Squadra B sotto -->
+          <div class="mini-team mini-team-a mini-top">
+            <span style="font-size:0.92rem;font-weight:900;color:#8CB4FF;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:20px;border:1.5px solid rgba(58,123,255,0.5);letter-spacing:0.3px">{{ f.nomeSquadraA || 'Squadra A' }}</span>
             <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:4px">
               <div v-for="pid in (f.squadraA||[])" :key="pid" class="mini-player blue">
                 <div class="mini-avatar" :style="{width:miniFieldSize(f).avatar+'px',height:miniFieldSize(f).avatar+'px'}">
@@ -4037,7 +4026,19 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
                 <div :style="{fontSize:miniFieldSize(f).font+'rem',maxWidth:miniFieldSize(f).maxW+'px'}" style="text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">{{ getPlayer(pid)?.soprannome || getPlayer(pid)?.nome }}</div>
               </div>
             </div>
-            <span style="font-size:0.92rem;font-weight:900;color:#8CB4FF;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:20px;border:1.5px solid rgba(58,123,255,0.5);letter-spacing:0.3px">{{ f.nomeSquadraA || 'Squadra A' }}</span>
+          </div>
+          <div class="mini-field-center">VS</div>
+          <div class="mini-team mini-team-b mini-bot">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px">
+              <div v-for="pid in (f.squadraB||[])" :key="pid" class="mini-player red">
+                <div class="mini-avatar" :style="{width:miniFieldSize(f).avatar+'px',height:miniFieldSize(f).avatar+'px'}">
+                  <img v-if="getPlayerPhoto(getPlayer(pid)?.foto, getPlayer(pid)?.uid)" :src="getPlayerPhoto(getPlayer(pid)?.foto, getPlayer(pid)?.uid)" :alt="getPlayer(pid)?.nome" style="width:100%;height:100%;object-fit:cover;border-radius:50%" @error="onPhotoError($event, getPlayer(pid)?.uid)">
+                  <img v-else :src="getSilhouette(getPlayer(pid))" style="width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0.6">
+                </div>
+                <div :style="{fontSize:miniFieldSize(f).font+'rem',maxWidth:miniFieldSize(f).maxW+'px'}" style="text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">{{ getPlayer(pid)?.soprannome || getPlayer(pid)?.nome }}</div>
+              </div>
+            </div>
+            <span style="font-size:0.92rem;font-weight:900;color:#FFB870;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:20px;border:1.5px solid rgba(255,140,0,0.5);letter-spacing:0.3px">{{ f.nomeSquadraB || 'Squadra B' }}</span>
           </div>
         </div>
 
@@ -4046,8 +4047,8 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
           <div style="font-size:0.72rem;font-weight:800;color:var(--lime);margin-bottom:8px;letter-spacing:0.5px">{{ t("🎯 PREDIZIONE AI · PROBABILITÀ") }}</div>
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
             <div style="flex:1;text-align:center">
-              <div style="font-size:0.72rem;color:#FF8C00;font-weight:700">{{ f.nomeSquadraB||'Squadra B' }}</div>
-              <div style="font-size:1.4rem;font-weight:900;color:var(--lime)">{{ getCachedPrediction(f)?.pctB }}%</div>
+              <div style="font-size:0.72rem;color:#3A7BFF;font-weight:700">{{ f.nomeSquadraA||'Squadra A' }}</div>
+              <div style="font-size:1.4rem;font-weight:900;color:var(--lime)">{{ getCachedPrediction(f)?.pctA }}%</div>
               <div style="font-size:0.65rem;color:var(--text2)">{{ t("probabilità vittoria") }}</div>
             </div>
             <div style="text-align:center;padding:0 4px">
@@ -4055,8 +4056,8 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
               <div style="font-size:0.6rem;color:var(--text2)">{{ t("pareggio") }}</div>
             </div>
             <div style="flex:1;text-align:center">
-              <div style="font-size:0.72rem;color:#3A7BFF;font-weight:700">{{ f.nomeSquadraA||'Squadra A' }}</div>
-              <div style="font-size:1.4rem;font-weight:900;color:var(--lime)">{{ getCachedPrediction(f)?.pctA }}%</div>
+              <div style="font-size:0.72rem;color:#FF8C00;font-weight:700">{{ f.nomeSquadraB||'Squadra B' }}</div>
+              <div style="font-size:1.4rem;font-weight:900;color:var(--lime)">{{ getCachedPrediction(f)?.pctB }}%</div>
               <div style="font-size:0.65rem;color:var(--text2)">{{ t("probabilità vittoria") }}</div>
             </div>
           </div>
@@ -4274,8 +4275,8 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
           </div>
           <!-- Etichetta squadra -->
           <div v-if="!stepByStepDone" style="font-size:0.72rem;margin-top:6px;text-align:center">
-            <span :style="teamA.includes(stepByStepPlayers[stepByStepIdx])?'color:var(--blue)':'color:var(--red)'">
-              {{ teamA.includes(stepByStepPlayers[stepByStepIdx]) ? '🔵 '+( activeFormation?.nomeSquadraA||'Squadra A') : '🔴 '+(activeFormation?.nomeSquadraB||'Squadra B') }}
+            <span :style="teamA.includes(stepByStepPlayers[stepByStepIdx])?'color:var(--blue)':'color:#FF8C00'">
+              {{ teamA.includes(stepByStepPlayers[stepByStepIdx]) ? '🔵 '+( activeFormation?.nomeSquadraA||'Squadra A') : '🟠 '+(activeFormation?.nomeSquadraB||'Squadra B') }}
             </span>
           </div>
           <!-- Sostituzioni per infortunio (Modalità Sostituzioni, Consegna B — 6/8/2026): qui in
@@ -4744,7 +4745,7 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
       <div v-if="activeFormation" class="card" style="background:rgba(58,123,255,0.08);border-color:rgba(58,123,255,0.3)">
         <div style="font-weight:800;color:var(--lime)">{{ activeFormation.nome }}</div>
         <div style="font-size:0.78rem;color:var(--text2)">
-          🔵 {{ activeFormation.nomeSquadraA || 'Squadra A' }} vs 🔴 {{ activeFormation.nomeSquadraB || 'Squadra B' }}
+          🔵 {{ activeFormation.nomeSquadraA || 'Squadra A' }} vs 🟠 {{ activeFormation.nomeSquadraB || 'Squadra B' }}
         </div>
       </div>
 
@@ -6586,6 +6587,7 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
             <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
             <div>📸 {{ t("La foto della partita si può aggiungere anche dopo, da Partite → Modifica: il Giornale la usa da solo, senza ripubblicare.") }}</div>
             <div>🗞️ {{ t("Per la foto della partita puoi scegliere «Originale» o «Effetto giornale» (bianco e nero a punti, come sul Giornale) e spuntare «Mostra solo nel Giornale» per non farla vedere nel dettaglio partita.") }}</div>
+            <div>🔵 {{ t("Le squadre hanno sempre lo stesso posto e lo stesso colore: la Squadra A è prima (a sinistra o in alto) e blu 🔵, la Squadra B è seconda (a destra o in basso) e arancione 🟠 — dalla formazione al risultato, al dettaglio partita e alle immagini condivise.") }}</div>
             <div>📤 {{ t("Nel dettaglio partita «📤 Condividi» (in alto e in fondo) apre subito la condivisione del telefono con l'immagine del risultato e il testo per WhatsApp; se il telefono non lo permette si apre l'anteprima con Condividi, Scarica e Copia testo.") }}</div>
             <div>📅 {{ t("In «Partite» trovi i numeri della stagione e le partite divise per mese (i due mesi più recenti già aperti). Tocca una partita per aprirla: lì ci sono Condividi, Modifica ed Elimina.") }}</div>
             <div>🃏 {{ t("Nella scheda di ogni giocatore la tab «🃏 Carta» mostra la sua carta: bronzo sotto 65 di OVR, argento da 65, oro da 75, olografica da 85, viola per i Mercenari. Trascina il dito sulla carta o inclina il telefono per i riflessi; «Condividi la carta» la salva come immagine.") }}</div>
@@ -10163,7 +10165,10 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.955',date:'2026-12-30',items:[
+    const changelogEntries = [{version:'v1.956',date:'2026-12-30',items:[
+      '🔵🟠 Squadre coerenti ovunque: la Squadra A è sempre prima (a sinistra o in alto) e blu, la Squadra B sempre seconda (a destra o in basso) e arancione',
+      'Formazioni (Elenco, Campo, probabilità), immagine e testo della formazione, inserimento risultato, formazione manuale: ordine e colori sistemati'
+    ]},{version:'v1.955',date:'2026-12-30',items:[
       '📤 Condividi partita in un tocco: si apre subito la condivisione del telefono (immagine + testo)',
       'Pulsante Condividi più visibile, anche in fondo al dettaglio partita',
       '🔧 Immagine del risultato corretta: Squadra A a sinistra in blu e risultato nello stesso ordine dell\'app (prima era al contrario)'
@@ -10803,7 +10808,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.955');
+    const appVersion = ref('1.956');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -12866,7 +12871,7 @@ Rispondi SOLO con questo JSON (niente altro testo):
           _fpOvrCache.set(k, v); return v;
         };
         const formationPitch = (f) => {
-          const side = (ids, res, top) => {
+          const side = (ids, res, top, sd) => {   // v1.956: A in alto (prima), B in basso
             const tit = (ids || []).filter(pid => !(res || []).map(String).includes(String(pid)));
             const ps = tit.map(pid => ({ pid, p: getPlayer(pid) }));
             const rows = { g: [], d: [], m: [], a: [] }, jolly = [];
@@ -12876,7 +12881,7 @@ Rispondi SOLO con questo JSON (niente altro testo):
               else if (r === 'Centrocampista') rows.m.push(x); else jolly.push(x); });
             jolly.forEach(x => { const t = ['m','d','a'].sort((a, b) => rows[a].length - rows[b].length)[0]; rows[t].push(x); });
             const field = ['d','m','a'].map(k => rows[k]).filter(r => r.length);
-            const out = []; const sd = top ? 'B' : 'A';
+            const out = [];
             // y = indice di riga dalla porta (0 = portiere); i pixel si calcolano sotto, quando si conosce l'altezza della riga
             const put = (row, ri) => row.forEach((x, i) => out.push({ side: sd, pid: x.pid, x: (i + 1) / (row.length + 1) * 100, ri,
               nome: String(x.p?.soprannome || x.p?.nome || '?'), ruolo: _fpRoleAbbr[x.p?.ruolo] || 'JOL', ovr: _fpOvr(x.p) }));
@@ -12887,20 +12892,20 @@ Rispondi SOLO con questo JSON (niente altro testo):
               ovr: ov.length ? Math.round(ov.reduce((a, b) => a + b, 0) / ov.length) : 0,
               bench: (res || []).map(pid => { const p = getPlayer(pid); return { side: sd, pid, nome: String(p?.soprannome || p?.nome || '?') }; }) };
           };
-          const B = side(f.squadraB, f.riserveB, true), A = side(f.squadraA, f.riserveA, false);
+          const A = side(f.squadraA, f.riserveA, true, 'A'), B = side(f.squadraB, f.riserveB, false, 'B');
           const maxRow = Math.max(B.maxRow, A.maxRow);
           const size = maxRow >= 5 ? 40 : maxRow === 4 ? 48 : 54;   // v1.948: gettoni più grandi (larghezza = size + 26 per gettone)
           const rowH = size + 32;                                   // gettone (con il ruolo sopra) + nome, senza sovrapporsi
           const half = Math.max(B.nRows, A.nRows, 2) * rowH + 18;
           const h = half * 2;
           const step = (n) => n > 1 ? (half - 24 - (size + 24)) / (n - 1) : 0;   // righe distribuite su tutta la metà campo
-          const toks = [...B.tokens, ...A.tokens].map(t => {
+          const toks = [...A.tokens, ...B.tokens].map(t => {
             const n = t.side === 'B' ? B.nRows : A.nRows;
             const yPx = n > 1 ? 10 + t.ri * step(n) : half / 2 - size / 2;      // bordo alto del gettone, dalla porta verso il centro
-            const top = t.side === 'B' ? yPx : h - yPx - (size + 26);   // A: tutto il gettone (nome compreso) dentro il campo
+            const top = t.side === 'A' ? yPx : h - yPx - (size + 26);   // B (in basso): tutto il gettone (nome compreso) dentro il campo
             return { ...t, y: top / h * 100 };
           });
-          return { tokens: toks, bench: [...B.bench, ...A.bench], ovrA: A.ovr, ovrB: B.ovr, size, h };
+          return { tokens: toks, bench: [...A.bench, ...B.bench], ovrA: A.ovr, ovrB: B.ovr, size, h };
         };
         const miniFieldSize = (f) => {
       const n = Math.max((f?.squadraA||[]).length, (f?.squadraB||[]).length, 1);
@@ -14085,7 +14090,8 @@ Rispondi SOLO con questo JSON (niente altro testo):
       // Footer zone: commento(3 righe max) + badge + quote + risultato previsto
       const FOOTER_H=520;
       const PH=H-PY-FOOTER_H-18;
-      const PLX=PAD, PRX=PAD+PW+GAP;
+      // v1.956: pannello di sinistra = Squadra A (blu), destra = Squadra B (arancio), come nell'app
+      const PRX=PAD, PLX=PAD+PW+GAP;
 
       const bCol='#FF8C00', bBg='rgba(40,15,0,0.82)';
       ctx.save();ctx.shadowColor='rgba(255,140,0,0.9)';ctx.shadowBlur=32;ctx.fillStyle=bBg;
@@ -14304,9 +14310,9 @@ Rispondi SOLO con questo JSON (niente altro testo):
         const boxH=quoteZoneH-titleSize-30;
         const oddSize=Math.round(boxH*0.48);
         const qBoxes=[
-          {label:(f.nomeSquadraB||'Squadra B').toUpperCase(),odd:pred.pctB+'%',x:W*0.20,col:bCol},
+          {label:(f.nomeSquadraB||'Squadra B').toUpperCase(),odd:pred.pctB+'%',x:W*0.80,col:bCol},
           {label:'PAREGGIO',odd:pred.pctX+'%',x:W*0.50,col:'#FFD700'},
-          {label:(f.nomeSquadraA||'Squadra A').toUpperCase(),odd:pred.pctA+'%',x:W*0.80,col:aCol},
+          {label:(f.nomeSquadraA||'Squadra A').toUpperCase(),odd:pred.pctA+'%',x:W*0.20,col:aCol},
         ];
         for(const b of qBoxes){
           const bw=258,bx=b.x-bw/2,by=boxesY;
@@ -14351,9 +14357,9 @@ Rispondi SOLO con questo JSON (niente altro testo):
         const numSize=Math.round(boardH*0.62);
         ctx.font=`900 ${numSize}px "Segoe UI",Arial`;ctx.textAlign='center';
         ctx.shadowBlur=14;
-        ctx.shadowColor=bCol;ctx.fillStyle=bCol;ctx.fillText(String(resB),boardX+boardW*0.27,boardY+boardH/2+numSize*0.35);
+        ctx.shadowColor=bCol;ctx.fillStyle=bCol;ctx.fillText(String(resB),boardX+boardW*0.73,boardY+boardH/2+numSize*0.35);
         ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,0.5)';ctx.fillText('-',boardX+boardW/2,boardY+boardH/2+numSize*0.35);
-        ctx.shadowBlur=14;ctx.shadowColor=aCol;ctx.fillStyle=aCol;ctx.fillText(String(resA),boardX+boardW*0.73,boardY+boardH/2+numSize*0.35);
+        ctx.shadowBlur=14;ctx.shadowColor=aCol;ctx.fillStyle=aCol;ctx.fillText(String(resA),boardX+boardW*0.27,boardY+boardH/2+numSize*0.35);
         ctx.shadowBlur=0;
       }
 
@@ -14808,9 +14814,9 @@ Statistiche: ${JSON.stringify(profiliFull)}`;
       }).join(', ');
       let txt = `⚽ *SQUADRE UFFICIALI — ${(currentGroup.value?.nome||'Amici FC').toUpperCase()}*\n`;
       txt += `📅 ${dataStr}${orarioStr}${luogoStr}\n\n`;
+      txt += `🔵 *${nomeA}:* ${_fmtSquadra(f.squadraA, f.riserveA)}\n`;   // v1.956: A prima, come nell'app
       txt += `🟠 *${nomeB}:* ${_fmtSquadra(f.squadraB, f.riserveB)}\n`;
-      txt += `🔵 *${nomeA}:* ${_fmtSquadra(f.squadraA, f.riserveA)}\n`;
-      if (pred) txt += `\n📊 *Probabilità:* ${nomeB} ${pred.pctB}% · X ${pred.pctX}% · ${nomeA} ${pred.pctA}%\n`;
+      if (pred) txt += `\n📊 *Probabilità:* ${nomeA} ${pred.pctA}% · X ${pred.pctX}% · ${nomeB} ${pred.pctB}%\n`;
       if (commento) txt += `\n💬 _${commento}_ ${isAI ? '✨' : ''}\n`;
       txt += `\n🏆 _Generato con Amici FC_`;
       return txt;

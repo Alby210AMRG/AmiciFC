@@ -1,3 +1,21 @@
+## App v1.956 · Inspector v1.37 — 2026-12-30 — Squadre coerenti ovunque (posizione e colore)
+
+Richiesta di Alby: «La squadra deve essere corretta da dove si inserisce al risultato alla condivisione al dettaglio della partita, sia la posizione sia il colore». Regola unica: **Squadra A = prima (sinistra / in alto), blu #3A7BFF 🔵; Squadra B = seconda (destra / in basso), arancione #FF8C00 🟠.** Verificato con una scansione di tutti i punti in cui compaiono entrambe le squadre (template, canvas, testi WhatsApp, Inspector).
+
+- **Formazioni, vista Elenco** (mini campo): A sopra, B sotto (prima B sopra).
+- **Formazioni, vista Campo**: A nella metà alta, B in quella bassa; intestazione A a sinistra, B a destra; probabilità «A% · X% · B%». `formationPitch`: `side(ids,res,top,sd)`.
+- **Predizione AI** nella card formazione: A a sinistra.
+- **Immagine formazione** (`drawFormationCanvas`): pannello A a sinistra (blu), B a destra; riquadri probabilità e «risultato più probabile» nello stesso ordine.
+- **Testo WhatsApp formazione**: A prima, probabilità A · X · B.
+- **Inserimento risultato**: numero gol A blu, B arancione (`.score-a`/`.score-b` erano invertiti rispetto alle etichette).
+- **Formazione manuale**: anteprima A blu / B arancione (erano scambiati), etichetta «🟠 Nome Squadra B» (era 🔴).
+- **Inserimento a passi, «vs», sostituzioni**: B arancione 🟠 (era rosso 🔴).
+- **Inspector v1.37**: nomi squadra A blu / B arancione nelle card partita (prima A lime, B rosso), sostituzioni 🟠, etichette dell'editor partita colorate.
+- Già a posto e non toccati: dettaglio partita e immagine risultato (v1.955), testo risultato, Giornale, modifica partita, voti, campo/formazioni editor.
+- Manuale (app + .md) e `lang/en.json` aggiornati.
+
+---
+
 ## App v1.955 — 2026-12-30 — Condividi partita in un tocco + immagine risultato non più invertita
 
 Contesto: Alby ha notato che i giocatori fanno lo screenshot del dettaglio invece di usare Condividi. Dallo screen reale della partita del 29/12 (Squadra 1 8–2 Squadra 2): l'immagine condivisa mostrava «2 – 8» con la Squadra 2 a sinistra.
