@@ -1535,11 +1535,18 @@ input:checked + .toggle-slider::before { transform: translateX(22px); }
 .md-team { font-size: 0.9rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-team.md-r { justify-content: flex-end; }
 .md-res { font-size: 2.2rem; font-weight: 900; color: var(--lime); font-family: var(--font-title); white-space: nowrap; line-height: 1.1; }
-.md-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; } .md-a { background: #FF8C00; } .md-b { background: #3a7bff; }
+.md-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; } .md-a { background: #3A7BFF; } .md-b { background: #FF8C00; }   /* v1.955: A blu, B arancio come nel resto dell'app */
 .md-ai { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg3); font-size: 0.8rem; line-height: 1.55; color: var(--text); }
 .md-ai-h { font-size: 0.66rem; font-weight: 800; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
 .md-th { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
 .md-th span { display: flex; align-items: center; gap: 6px; } .md-th b { color: var(--text); font-size: 0.95rem; }
+.md-share { position: relative; overflow: hidden; font-size: 1.05rem; padding: 15px; animation: mdPulse 2.4s ease-in-out infinite; }
+.md-share::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: mdShine 2.4s ease-in-out infinite; pointer-events: none; }
+.md-share:active { transform: scale(.97); }
+.md-share.busy { animation: none; opacity: .8; } .md-share.busy::after { display: none; }
+@keyframes mdPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(166,255,77,.55); } 50% { box-shadow: 0 0 0 8px rgba(166,255,77,0); } }
+@keyframes mdShine { 0% { left: -60%; } 55%,100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .md-share, .md-share::after { animation: none; } }
 .md-del { color: var(--red) !important; border-color: rgba(248,113,113,.45) !important; }
 .st-h { font-size: 1rem !important; flex-basis: 100%; }
 div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
@@ -6579,6 +6586,7 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
             <div>🏅 {{ t("Nel Giornale c'è anche la rubrica «Traguardi della settimana»: gli achievement sbloccati da ciascuno proprio in quella partita.") }}</div>
             <div>📸 {{ t("La foto della partita si può aggiungere anche dopo, da Partite → Modifica: il Giornale la usa da solo, senza ripubblicare.") }}</div>
             <div>🗞️ {{ t("Per la foto della partita puoi scegliere «Originale» o «Effetto giornale» (bianco e nero a punti, come sul Giornale) e spuntare «Mostra solo nel Giornale» per non farla vedere nel dettaglio partita.") }}</div>
+            <div>📤 {{ t("Nel dettaglio partita «📤 Condividi» (in alto e in fondo) apre subito la condivisione del telefono con l'immagine del risultato e il testo per WhatsApp; se il telefono non lo permette si apre l'anteprima con Condividi, Scarica e Copia testo.") }}</div>
             <div>📅 {{ t("In «Partite» trovi i numeri della stagione e le partite divise per mese (i due mesi più recenti già aperti). Tocca una partita per aprirla: lì ci sono Condividi, Modifica ed Elimina.") }}</div>
             <div>🃏 {{ t("Nella scheda di ogni giocatore la tab «🃏 Carta» mostra la sua carta: bronzo sotto 65 di OVR, argento da 65, oro da 75, olografica da 85, viola per i Mercenari. Trascina il dito sulla carta o inclina il telefono per i riflessi; «Condividi la carta» la salva come immagine.") }}</div>
             <div>🏟️ {{ t("Nelle Formazioni, l'interruttore «Elenco | Campo» mostra le squadre schierate sul campo per ruolo (portiere, difesa, centrocampo, attacco), con l'OVR di ognuno, l'OVR medio della squadra e le riserve in panchina.") }}</div>
@@ -8397,7 +8405,7 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
       <div v-if="detailMatch.sostituzioni && detailMatch.sostituzioni.length" style="background:rgba(255,140,0,0.08);border:1px solid rgba(255,140,0,0.25);border-radius:10px;padding:10px 12px;margin-bottom:12px">
         <div style="font-size:0.68rem;font-weight:700;color:#FF8C00;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">{{ t("🩹 Sostituzioni per infortunio") }}</div>
         <div v-for="(s,idx) in detailMatch.sostituzioni" :key="idx" style="font-size:0.8rem;color:var(--text);padding:2px 0">
-          {{ s.squadra==='A'?'🟠':'🔵' }} {{ getPlayerForDetail(s.infortunatoUid)?.soprannome||getPlayerForDetail(s.infortunatoUid)?.nome }} ➜ {{ getPlayerForDetail(s.sostitutoUid)?.soprannome||getPlayerForDetail(s.sostitutoUid)?.nome }}
+          {{ s.squadra==='A'?'🔵':'🟠' }} {{ getPlayerForDetail(s.infortunatoUid)?.soprannome||getPlayerForDetail(s.infortunatoUid)?.nome }} ➜ {{ getPlayerForDetail(s.sostitutoUid)?.soprannome||getPlayerForDetail(s.sostitutoUid)?.nome }}
         </div>
       </div>
 
@@ -8410,8 +8418,8 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
           <span>{{ getPlayerForDetail(ev.playerId)?.soprannome || getPlayerForDetail(ev.playerId)?.nome }}</span>
         </div>
       </div>
-      <button v-if="!detailMatchReadonly" class="btn btn-primary btn-full" style="font-size:1rem;padding:14px;margin-bottom:12px" @click="regenerateNewspaper(detailMatch)">
-        {{ t("📤 Condividi") }}
+      <button v-if="!detailMatchReadonly" class="btn btn-primary btn-full md-share" :class="{busy: matchSharing}" style="margin-bottom:12px" @click="shareMatchNow(detailMatch)">
+        {{ matchSharing ? t("⏳ Preparo l'immagine…") : t("📤 Condividi") }}
       </button>
 
       <!-- v1.954: un solo commento AI (prima compariva due volte), subito dopo Condividi -->
@@ -8489,6 +8497,10 @@ div:has(> .st-h) { flex-wrap: wrap; gap: 6px; }
         <span v-if="detailMatch.lastModifiedAt" style="margin-left:6px">{{ detailMatch.lastModifiedAt }}</span>
       </div>
 
+      <!-- v1.955: Condividi anche in fondo, dopo aver letto tutto -->
+      <button v-if="!detailMatchReadonly" class="btn btn-primary btn-full md-share" :class="{busy: matchSharing}" style="margin-top:16px" @click="shareMatchNow(detailMatch)">
+        {{ matchSharing ? t("⏳ Preparo l'immagine…") : t("📤 Condividi") }}
+      </button>
       <!-- PNG buttons + Modifica + Elimina nel dettaglio -->
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
         <template v-if="!detailMatchReadonly">
@@ -10151,7 +10163,11 @@ createApp({
     };
 
     // Changelog entries — aggiornare ad ogni versione
-    const changelogEntries = [{version:'v1.954',date:'2026-12-19',items:[
+    const changelogEntries = [{version:'v1.955',date:'2026-12-30',items:[
+      '📤 Condividi partita in un tocco: si apre subito la condivisione del telefono (immagine + testo)',
+      'Pulsante Condividi più visibile, anche in fondo al dettaglio partita',
+      '🔧 Immagine del risultato corretta: Squadra A a sinistra in blu e risultato nello stesso ordine dell\'app (prima era al contrario)'
+    ]},{version:'v1.954',date:'2026-12-19',items:[
       '⚽ Dettaglio partita nello stile della Home: squadre accanto al risultato, un solo commento AI (prima era ripetuto)',
       '📊 Statistiche: titoli delle classifiche su una riga, pulsanti Andamento e Condividi più compatti'
     ]},{version:'v1.953',date:'2026-12-19',items:[
@@ -10787,7 +10803,7 @@ createApp({
     const updateCritical  = ref(false);
     const showUpdateHighlights = ref(false);
     const updateHighlights = ref([]);
-    const appVersion = ref('1.954');
+    const appVersion = ref('1.955');
     const appDate         = ref(new Date().toLocaleDateString('it-IT')); // updated from version.json
 
     const previewPNGUrl  = ref('');
@@ -14425,8 +14441,9 @@ Rispondi SOLO con questo JSON (niente altro testo):
       ctx.shadowBlur=0;
       curY+=titleSize+16;
 
-      // PUNTEGGIO in grande, colori squadra coerenti (arancio=B/sx, blu=A/dx come i pannelli sotto)
-      const scoreStr=`${md.goalB??0}  -  ${md.goalA??0}`;
+      // PUNTEGGIO in grande — v1.955: A a sinistra (blu), B a destra (arancio), come nell'app e nel
+      // testo WhatsApp. Prima era invertito (B a sinistra): il risultato si leggeva al contrario.
+      const scoreStr=`${md.goalA??0}  -  ${md.goalB??0}`;
       ctx.font='900 64px "Segoe UI",Arial';
       const scoreW=ctx.measureText(scoreStr).width;
       const scoreBoxW=Math.max(scoreW+70,260), scoreBoxH=92;
@@ -14442,12 +14459,12 @@ Rispondi SOLO con questo JSON (niente altro testo):
       const totalScoreW=bW+dashW+aW;
       let sx=W/2-totalScoreW/2;
       ctx.textAlign='left';
-      ctx.fillStyle='#FF8C00';ctx.shadowColor='#FF8C00';ctx.shadowBlur=16;
-      ctx.fillText(goalBStr,sx,scoreBoxY+66);sx+=bW;
+      ctx.fillStyle='#3A7BFF';ctx.shadowColor='#3A7BFF';ctx.shadowBlur=16;
+      ctx.fillText(goalAStr,sx,scoreBoxY+66);sx+=aW;
       ctx.fillStyle='rgba(255,255,255,0.5)';ctx.shadowBlur=0;
       ctx.fillText(' - ',sx,scoreBoxY+66);sx+=dashW;
-      ctx.fillStyle='#3A7BFF';ctx.shadowColor='#3A7BFF';ctx.shadowBlur=16;
-      ctx.fillText(goalAStr,sx,scoreBoxY+66);
+      ctx.fillStyle='#FF8C00';ctx.shadowColor='#FF8C00';ctx.shadowBlur=16;
+      ctx.fillText(goalBStr,sx,scoreBoxY+66);
       ctx.shadowBlur=0;
       curY+=scoreBoxH+16;
 
@@ -14462,7 +14479,8 @@ Rispondi SOLO con questo JSON (niente altro testo):
       // Footer zone: commento(3 righe max) + badge + quote + risultato previsto
       const FOOTER_H=520;
       const PH=H-PY-FOOTER_H-18;
-      const PLX=PAD, PRX=PAD+PW+GAP;
+      // v1.955: pannello di sinistra = Squadra A (blu), destra = Squadra B (arancio)
+      const PRX=PAD, PLX=PAD+PW+GAP;
 
       const bCol='#FF8C00', bBg='rgba(40,15,0,0.82)';
       ctx.save();ctx.shadowColor='rgba(255,140,0,0.9)';ctx.shadowBlur=32;ctx.fillStyle=bBg;
@@ -19126,7 +19144,7 @@ Restituisci solo il testo, nessuna spiegazione.`;
       }
     };
 
-    regenerateNewspaper = async (m) => {
+    regenerateNewspaper = async (m, opts = {}) => {
       if (!m) return;
       aiComment.value = m.commentoAI || '';
       articleTitle.value = m.titoloGiornale || m.articleTitle || '';
@@ -19149,7 +19167,15 @@ Restituisci solo il testo, nessuna spiegazione.`;
       for (const s of m.statisticheGiocatori || []) {
         playerStats.value[s.playerId] = { goal: s.goal||0, assist: s.assist||0, voto: s.voto||0, autogol: s.autogol||0, uomoPartita: s.uomoPartita||false };
       }
-      await generateAndShareMatchPNG();
+      await generateAndShareMatchPNG(opts);
+    };
+    // v1.955: pulsante Condividi del dettaglio partita — un tocco, con stato "sto preparando"
+    const shareMatchNow = async (m) => {
+      if (!m || matchSharing.value) return;
+      matchSharing.value = true;
+      try { await regenerateNewspaper(m, { direct: true }); }
+      catch (e) { console.warn('[Condividi]', e); toast('⚠️ Condivisione non riuscita, riprova', 'error', 3000); }
+      finally { matchSharing.value = false; }
     };
 
     const maskEmail = (email) => {
@@ -24094,7 +24120,20 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       return txt;
     };
 
-    const generateAndShareMatchPNG = async () => {
+    // v1.955: condivisione in un tocco. Con {direct:true} apre subito il pannello di condivisione del
+    // telefono (immagine + testo WhatsApp). Se il telefono non lo permette (o il browser rifiuta
+    // perché la generazione ha superato la finestra del "gesto utente"), si apre l'anteprima di sempre.
+    const _tryDirectShare = async (dataUrl, filename, text) => {
+      try {
+        const blob = await (await fetch(dataUrl)).blob();
+        const file = new File([blob], filename, { type: blob.type || 'image/png' });
+        if (!(navigator.share && navigator.canShare?.({ files: [file] }))) return false;
+        await navigator.share({ files: [file], text: text || '' });
+        return true;
+      } catch (e) { return e?.name === 'AbortError'; }   // annullato dall'utente = niente anteprima
+    };
+    const matchSharing = ref(false);
+    const generateAndShareMatchPNG = async (opts = {}) => {
       const tAN = matchInfo.value?.nomeSquadraA || activeFormation.value?.nomeSquadraA || 'Squadra A';
       const tBN = matchInfo.value?.nomeSquadraB || activeFormation.value?.nomeSquadraB || 'Squadra B';
       const matchDate = (matchInfo.value?.data||new Date().toISOString().slice(0,10));
@@ -24118,6 +24157,7 @@ Rispondi SOLO con JSON valido, nessun testo fuori dal JSON:
       previewPNGUrl.value = dataUrl;
       previewPNGName.value = `amicifc-giornale-${matchDate}.png`;
       previewPNGText.value = buildMatchResultText();
+      if (opts.direct && await _tryDirectShare(dataUrl, previewPNGName.value, previewPNGText.value)) return;
       showPNGPreview.value = true;
     };
 
@@ -28326,7 +28366,7 @@ ${backupPlayers.length} giocatori · ${importedMatches} partite su Firebase · $
       createGroupAndGo, importDataAndGo, syncFromCloudAndGo,
       exportData, openExportModal, toggleExportGroup, doExport, importData, resetData, showIOSection, inviteGroupSel, inviteGroups, inviteGroupEff, inviteLink, inviteMessage, shareInvite, ioGroupId, ioLastN, ioIncludeFoto, doExportCompleto, doExportPartite,
       checkForUpdates, doUpdate, optimizePlayerPhotos, optimizingPhotos, optimizeResult,
-      confirmDeleteModal, askDeleteMatch, confirmDeleteDo, regenerateNewspaper,
+      confirmDeleteModal, askDeleteMatch, confirmDeleteDo, regenerateNewspaper, shareMatchNow, matchSharing,
       giornaleEds, giornaleSel, giornaleCur, giornaleHasNew, giornaleNavDate, giornaleCardPhoto, giornaleHtml, giornaleStatusLine, giornaleClick, giornaleEdLabel, giornaleExportPdf, giornalePdfBusy, giornalePubblicaOra, giornaleEliminaUltima, quickInvite, appInviteLink, appInviteMessage, shareAppInvite, t, setLang, curLang, LANGS, takeoverMissingComments: _takeoverMissingComments, autoCommentForMatch: _autoCommentForMatch, retryAutoComments: _retryAutoComments,
       showEditMatch, editingMatch, openEditMatch, regenAIComment, aiRegenLoading, movePlayerInEdit, saveEditMatch,
       editSostForm, editSostitutoOptions, addSostituzioneToEditingMatch, removeSostituzioneFromEditingMatch,

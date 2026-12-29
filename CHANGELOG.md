@@ -1,3 +1,16 @@
+## App v1.955 — 2026-12-30 — Condividi partita in un tocco + immagine risultato non più invertita
+
+Contesto: Alby ha notato che i giocatori fanno lo screenshot del dettaglio invece di usare Condividi. Dallo screen reale della partita del 29/12 (Squadra 1 8–2 Squadra 2): l'immagine condivisa mostrava «2 – 8» con la Squadra 2 a sinistra.
+
+- **Immagine del risultato** (`drawMatchResultFormationCanvas`): Squadra A a sinistra in blu, B a destra in arancione, punteggio `goalA – goalB` (scambiati `PLX`/`PRX` solo in questa funzione; prima B a sinistra e risultato al contrario). Il testo WhatsApp era già A-prima.
+- **Dettaglio partita**: pallini A blu / B arancio (`.md-a`/`.md-b`) e sostituzioni 🔵/🟠, come in tutto il resto dell'app (formazioni, campo, voti, modifica). Prima il dettaglio era l'unico posto con A arancione.
+- **Condividi in un tocco**: `shareMatchNow(m)` → `regenerateNewspaper(m,{direct:true})` → `generateAndShareMatchPNG({direct:true})` → `_tryDirectShare` (navigator.share con file + testo). Se il telefono non supporta la condivisione di file o il browser la rifiuta, si apre l'anteprima di sempre; se l'utente annulla, niente anteprima. Stato «⏳ Preparo l'immagine…» (`matchSharing`) che blocca il doppio tocco. Gli altri punti che chiamano `regenerateNewspaper` (fine partita ecc.) restano con l'anteprima.
+- **Pulsante** `.md-share`: riflesso che scorre + alone pulsante (fermi con «riduci movimento»), presente anche in fondo al dettaglio prima di Modifica/Elimina.
+- Manuale (app + .md) e `lang/en.json` aggiornati.
+- Non toccata l'immagine della formazione (`drawFormationCanvas`), che ha ancora B a sinistra.
+
+---
+
 ## App v1.954 — 2026-12-19 — Dettaglio partita e Statistiche nello stile della Home (mockup approvato da Alby)
 
 - **Dettaglio partita**: testata `.md-score` con nomi delle squadre (pallino arancione/azzurro) ai lati e risultato lime al centro; data `.md-date`; chip Uomo Partita/MVP/formato/durata Live uniformi (`.rm-chip`).
