@@ -1,3 +1,15 @@
+## App v1.958 — 2027-01-01 — Schermata di avvio Android: logo non più tagliato
+
+Segnalazione di Alby (screen): all'avvio il logo compariva tagliato ai lati dentro un disco nero.
+
+- Causa: nel `manifest.json` le icone `icons/icon-192.png` e `icon-512.png` (logo su sfondo trasparente, quasi a filo dei bordi) erano dichiarate `"any maskable"`. Android ritaglia le icone maskable sul cerchio centrale (zona sicura 80%) e riempie di nero la trasparenza.
+- Nuove icone `icons/icon-maskable-192.png` e `icon-maskable-512.png` generate da script: logo intero dentro la zona sicura (raggio reale dei pixel ≤ 0,4 × lato, margine 3%), sfondo opaco `#111118` uguale a `background_color`.
+- Manifest: icone originali con `purpose: "any"`, nuove con `purpose: "maskable"`.
+- `sw.js` CACHE v1958 per svuotare la vecchia cache (il service worker è cache-first e poteva servire il manifest vecchio).
+- Sui telefoni già installati schermata e icona si aggiornano quando Chrome ricontrolla il manifest (di solito entro 1–2 giorni). iPhone non ha questa schermata.
+
+---
+
 ## App v1.957 — 2026-12-30 — Pallini squadra in Home/Storico, Condividi più visibile, aggiornamento obbligatorio
 
 Scelte di Alby sul mockup: pulsante variante **A**, **pallini** come nel mockup.
